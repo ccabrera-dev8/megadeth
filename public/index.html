@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Vic's Vault — fan vault de Megadeth: discografía, ratings y tu setlist ideal.">
+  <title>MEGADETH&gt;&gt;&gt;COMERCIALLICA</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#c1000e">
+  <!-- PWA: registra tu service worker cuando lo tengas
+       <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script> -->
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="logo-block">
+      <h1 class="logo">MEGADETH&gt;&gt;&gt;COMERCIALLICA</h1>
+      <p class="tagline">Aguante Megadeth</p>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="discografia">Discografía</button>
+      <button class="tab-btn" data-tab="setlist">Mi Setlist <span id="setlist-count" class="badge">0</span></button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="tab-discografia" class="tab-panel">
+      <p class="intro">16 discos de estudio · 175 canciones · calificalas y arma tu setlist ideal</p>
+      <div id="albums-grid" class="albums-grid">
+        <p class="cargando">Cargando discografía…</p>
+      </div>
+    </section>
+
+    <section id="tab-setlist" class="tab-panel" hidden>
+      <div class="setlist-header">
+        <div>
+          <h2>Mi setlist ideal</h2>
+          <p class="setlist-meta"><span id="setlist-total">0</span> canciones · <span id="setlist-time">0:00</span></p>
+        </div>
+        <button id="btn-clear" class="btn btn-danger" hidden>Vaciar setlist</button>
+      </div>
+      <ol id="setlist-list" class="setlist"></ol>
+      <p id="setlist-empty" class="vacio">Tu setlist está vacío.<br>Ve a la discografía y agrega canciones con el botón <strong>+</strong>.</p>
+    </section>
+  </main>
+
+  <dialog id="album-modal" class="modal">
+    <div class="modal-inner">
+      <button id="modal-close" class="modal-close" aria-label="Cerrar">✕</button>
+      <div class="modal-head">
+        <img id="modal-cover" class="modal-cover" alt="">
+        <div>
+          <h2 id="modal-title"></h2>
+          <p id="modal-meta" class="modal-meta"></p>
+        </div>
+      </div>
+      <ol id="modal-tracks" class="tracks"></ol>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
