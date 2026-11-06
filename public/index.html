@@ -8,8 +8,11 @@
   <link rel="stylesheet" href="/css/style.css">
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#c1000e">
-  <!-- PWA: registra tu service worker cuando lo tengas
-       <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script> -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').then(function(r){ console.log('SW registrado', r.scope); }).catch(function(e){ console.error('SW error', e); });
+    }
+  </script>
 </head>
 <body>
 
@@ -62,5 +65,12 @@
   <div id="toast" class="toast" hidden></div>
 
   <script src="/js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js')
+        .then(function(reg) { console.log('Service Worker registrado:', reg.scope); })
+        .catch(function(err) { console.error('Error SW:', err); });
+    }
+  </script>
 </body>
 </html>
