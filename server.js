@@ -53,7 +53,11 @@ function readBody(req) {
     req.on('end', () => {
       if (!raw) return resolve({});
       try {
-        resolve(JSON.parse(raw));
+        const body = JSON.parse(raw);
+        if (body === null || typeof body !== 'object' || Array.isArray(body)) {
+          return reject(new Error('El body debe ser un objeto JSON'));
+        }
+        resolve(body);
       } catch {
         reject(new Error('JSON inválido'));
       }
@@ -71,7 +75,7 @@ function findSong(db, songId) {
 }
 
 async function handleAPI(req, res, pathname, query) {
-  const db = loadDB();
+  let db = loadDB();
 
   // GET /api/albums
   if (req.method === 'GET' && pathname === '/api/albums') {
@@ -98,6 +102,7 @@ async function handleAPI(req, res, pathname, query) {
     if (!Number.isInteger(score) || score < 0 || score > 5) {
       return sendJSON(res, 400, { error: 'El score debe ser un entero de 0 a 5' });
     }
+    db = loadDB();
     if (score === 0) delete db.ratings[songId];
     else db.ratings[songId] = score;
     saveDB(db);
@@ -136,6 +141,7 @@ async function handleAPI(req, res, pathname, query) {
     if (typeof songId !== 'string' || !findSong(db, songId)) {
       return sendJSON(res, 400, { error: 'Canción no válida' });
     }
+    db = loadDB();
     if (db.setlist.includes(songId)) {
       return sendJSON(res, 409, { error: 'La canción ya está en el setlist' });
     }
@@ -152,6 +158,7 @@ async function handleAPI(req, res, pathname, query) {
     } catch (e) {
       return sendJSON(res, 400, { error: e.message });
     }
+    db = loadDB();
     if (body.clear === true) {
       db.setlist = [];
       saveDB(db);
@@ -187,7 +194,8 @@ function serveStatic(req, res, pathname) {
   if (rel === '/') rel = '/index.html';
 
   const filePath = path.normalize(path.join(PUBLIC_DIR, rel));
-  if (!filePath.startsWith(PUBLIC_DIR)) {
+  const relative = path.relative(PUBLIC_DIR, filePath);
+  if (relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     return res.end('403 Prohibido');
   }
@@ -208,10 +216,14 @@ function serveStatic(req, res, pathname) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const parsed = url.parse(req.url, true);
-  const pathname = parsed.pathname;
-
   try {
+    const parsed = url.parse(req.url, true);
+    const pathname = parsed.pathname;
+    try {
+      decodeURIComponent(pathname);
+    } catch {
+      return sendJSON(res, 400, { error: 'URL inválida' });
+    }
     if (pathname.startsWith('/api/')) {
       await handleAPI(req, res, pathname, parsed.query);
     } else {
