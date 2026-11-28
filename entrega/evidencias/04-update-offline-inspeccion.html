@@ -1,0 +1,40 @@
+<!doctype html><html lang="es"><meta charset="utf-8">
+        <title>UPDATE offline: mismo songId, score 2 pendiente; servidor conserva 5</title><style>
+        body{font:17px Arial,sans-serif;margin:38px;color:#152135;background:#f2f5fa}
+        h1{font-size:28px} p{line-height:1.5} .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+        article{background:white;border:1px solid #cad4e0;border-radius:8px;padding:20px}
+        h2{font-size:21px}pre{font:15px/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+        small{color:#43546b}code{overflow-wrap:anywhere}
+        </style><h1>UPDATE offline: mismo songId, score 2 pendiente; servidor conserva 5</h1>
+        <p>Exportación de datos reales · 2026-11-27T22:56:11.481Z<br>
+        Origen de prueba: <code>http://localhost:65329</code></p>
+        <div class="grid"><article><h2>IndexedDB · VicsVaultDB / ratings</h2>
+        <small>Lectura directa: (await VaultDB.read()).records</small>
+        <pre>[
+  {
+    &quot;songId&quot;: &quot;killing-is-my-business-01&quot;,
+    &quot;score&quot;: 2,
+    &quot;version&quot;: 3,
+    &quot;confirmedScore&quot;: 5,
+    &quot;status&quot;: &quot;pending&quot;,
+    &quot;error&quot;: &quot;&quot;,
+    &quot;updatedAt&quot;: 1795820171431
+  }
+]</pre></article>
+        <article><h2>Persistencia del backend · db.json</h2>
+        <small>Archivo leído con fs.readFileSync; no se sustituyó el backend.</small>
+        <pre>{
+  &quot;ratings&quot;: {
+    &quot;killing-is-my-business-01&quot;: 5
+  },
+  &quot;syncReceipts&quot;: {
+    &quot;c3f60b9e-6f5b-44b7-a90d-3d4654964b1b&quot;: {
+      &quot;songId&quot;: &quot;killing-is-my-business-01&quot;,
+      &quot;score&quot;: 5
+    }
+  }
+}</pre>
+        </article></div>
+        <p><small>Visor técnico generado a partir de las lecturas. No es una captura
+        del panel DevTools ni una pantalla añadida al proyecto.
+        Se incluyen los JSON completos de esta fase para verificar los valores.</small></p></html>

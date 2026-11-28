@@ -114,6 +114,26 @@ main {
   text-transform: uppercase;
 }
 
+/* Indicadores offline-first: se conserva la paleta y el diseño existentes. */
+.sync-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 13px;
+}
+.sync-panel small { color: var(--silver-dim); }
+.sync-panel button:disabled { opacity: 0.5; cursor: wait; }
+.sync-status { display: block; margin-top: 4px; font-size: 11px; }
+.sync-pending { color: #e6b85c; }
+.sync-synced { color: #82c991; }
+.sync-error { color: var(--red-bright); }
+
 .cargando, .vacio {
   color: var(--silver-dim);
   text-align: center;

@@ -1,0 +1,6 @@
+PASS: CREATE + UPDATE offline; persistencia tras recargar y cerrar/reabrir Chrome
+PASS: CREATE sincronizado y persistido en db.json
+PASS: UPDATE offline actualiza el mismo registro remoto
+PASS: respuesta perdida, reintento real y ausencia de duplicados
+PASS: setlist original operativo; sin errores JavaScript
+Base de datos de prueba: C:\Users\cesar\AppData\Local\Temp\vault-offline-Ac5Yhx\data\db.json

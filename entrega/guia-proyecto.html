@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guía para entender Vic's Vault — Cesar Augusto Cabrera Marcos</title>
+<style>
+  @page { size: A4; margin: 17mm 17mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font: 10.7pt/1.48 Arial,sans-serif; color: #233044; margin: 0; }
+  h1 { font-size: 30pt; line-height: 1.12; color: #850c20; margin: 10mm 0 6mm; }
+  h2 { font-size: 19pt; line-height: 1.2; color: #850c20; padding-bottom: 3mm; border-bottom: 2px solid #850c20; margin: 0 0 5mm; }
+  h3 { font-size: 12.5pt; margin: 5mm 0 2mm; break-after: avoid; }
+  h4 { font-size: 11pt; margin: 4mm 0 2mm; break-after: avoid; }
+  p { margin: 0 0 3mm; }
+  ul,ol { padding-left: 6mm; margin: 2mm 0 4mm; }
+  li { margin-bottom: 1.5mm; }
+  table { width: 100%; border-collapse: collapse; margin: 4mm 0; font-size: 9.6pt; }
+  tr { break-inside: avoid; }
+  th,td { border: 1px solid #cdd5df; padding: 2.4mm; text-align: left; vertical-align: top; }
+  th { background: #eef1f6; }
+  code,pre { font: 9.2pt/1.45 Consolas,monospace; }
+  code { overflow-wrap: anywhere; }
+  pre { background: #eef2f7; padding: 4mm; white-space: pre-wrap; overflow-wrap: anywhere; }
+  a { color: #174c97; }
+  .chapter { break-before: page; }
+  .chapter:first-child { break-before: auto; }
+  .label { font-size: 9pt; color: #5c687a; letter-spacing: 1px; text-transform: uppercase; }
+  .note,.example { padding: 3mm 4mm; margin: 4mm 0; break-inside: avoid; }
+  .note { background: #fff4df; border-left: 3px solid #b47b1d; }
+  .example { background: #edf4f8; border-left: 3px solid #277395; }
+  .summary { background: #f5eff1; border-left: 3px solid #850c20; padding: 3mm 4mm; margin: 4mm 0; }
+  .muted { color: #546277; font-size: 9.5pt; }
+  @media screen {
+    body { background: #edf0f5; padding: 25px; }
+    main { max-width: 900px; margin: auto; }
+    .chapter { background: white; padding: 40px; margin-bottom: 25px; box-shadow: 0 2px 12px #14253a14; border-radius: 8px; }
+    nav { columns: 2; column-gap: 25px; }
+  }
+  @media print {
+    body { font-size: 10.2pt; line-height: 1.4; }
+    h1 { margin-top: 5mm; }
+    h3 { margin-top: 4mm; }
+    p { margin-bottom: 2.5mm; }
+    li { margin-bottom: 1mm; }
+    table { font-size: 9.3pt; margin: 3mm 0; }
+    th,td { padding: 1.8mm; }
+    nav { columns: 2; column-gap: 8mm; }
+    nav a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+<section class="chapter" id="inicio">
+  <p class="label">Guía de estudio · Lectura del proyecto real</p>
+  <h1>Entiende tu proyecto<br>carpeta por carpeta</h1>
+  <p><strong>Vic's Vault — Megadeth</strong><br>Cesar Augusto Cabrera Marcos</p>
+  <p>Esta guía explica para qué existe cada carpeta, qué contiene cada archivo
+  importante y cómo se relaciona con los demás. No está limitada a cinco páginas:
+  es material de estudio, separado del documento técnico para entregar al profesor.</p>
+  <h3>1. ¿Qué hace la aplicación?</h3>
+  <p>Permite consultar una discografía, abrir un álbum, calificar sus canciones con
+  calaveras y organizar un setlist. La integración offline permite crear o modificar
+  <strong>calificaciones</strong> sin que el servidor esté disponible, conservarlas
+  y enviarlas después. No crea canciones nuevas ni reproduce audio.</p>
+  <div class="summary"><strong>La idea más importante:</strong> el navegador
+  muestra y guarda cambios locales; Node.js recibe peticiones y guarda los datos
+  del servidor. El motor de sincronización comunica ambos lados.</div>
+  <h3>Tres lugares distintos donde viven datos</h3>
+  <ul>
+    <li><strong>Memoria de la página:</strong> el objeto <code>state</code> de
+    <code>app.js</code>. Se pierde al recargar.</li>
+    <li><strong>IndexedDB del navegador:</strong> datos locales y pendientes.
+    Sobrevive a recargar o cerrar el navegador en el mismo perfil y origen.</li>
+    <li><strong>Archivo del backend:</strong> <code>data/db.json</code>.
+    Es la persistencia remota respecto al frontend, aunque ambos se ejecuten en tu PC.</li>
+  </ul>
+  <h3>Índice navegable</h3>
+  <nav><ol>
+    <li><a href="#mapa">Mapa de carpetas</a></li>
+    <li><a href="#servidor">Raíz: server.js y API</a></li>
+    <li><a href="#configuracion">Raíz: configuración y dependencias</a></li>
+    <li><a href="#data">data/: base del servidor</a></li>
+    <li><a href="#public">public/: HTML y CSS</a></li>
+    <li><a href="#app">public/js/app.js</a></li>
+    <li><a href="#db">public/js/db.js</a></li>
+    <li><a href="#sync">public/js/sync.js</a></li>
+    <li><a href="#pwa">Service Worker y manifiesto</a></li>
+    <li><a href="#imagenes">Imágenes y portadas</a></li>
+    <li><a href="#pruebas">tests/ y scripts/</a></li>
+    <li><a href="#entrega">entrega/ y evidencias</a></li>
+    <li><a href="#flujos">Recorridos completos</a></li>
+    <li><a href="#conceptos">Conceptos y comandos</a></li>
+    <li><a href="#estudio">Ruta de estudio y ejercicios</a></li>
+  </ol></nav>
+</section>
+
+<section class="chapter" id="mapa">
+  <h2>2. Mapa de carpetas</h2>
+  <p>La <strong>raíz</strong> es la carpeta <code>megadeth/</code>. Las rutas de
+  esta guía parten de ella. El árbol agrupa archivos repetitivos, como portadas y
+  capturas; en los capítulos siguientes se explica cada grupo.</p>
+  <pre>megadeth/
+├── server.js                   Servidor y API
+├── README.md                   Instrucciones generales
+├── package.json                Comandos y herramientas de desarrollo
+├── package-lock.json           Versiones exactas de dependencias
+├── .gitignore                  Exclusiones de Git
+├── .gitattributes              Política de saltos de línea
+├── .git/                       Historial y metadatos de Git
+├── data/
+│   └── db.json                 Datos persistidos por Node
+├── public/                     Archivos enviados al navegador
+│   ├── index.html
+│   ├── manifest.webmanifest
+│   ├── sw.js
+│   ├── css/
+│   │   └── style.css
+│   ├── js/
+│   │   ├── app.js              Interfaz
+│   │   ├── db.js               IndexedDB
+│   │   └── sync.js             Sincronización
+│   └── img/
+│       ├── albums/             16 archivos JPG
+│       └── icons/              Iconos PNG de 192 y 512 px
+├── tests/
+│   ├── regression.test.js
+│   ├── offline.test.js
+│   └── browser.cjs
+├── scripts/
+│   ├── preparar-entrega.cjs
+│   └── exportar-guia.cjs       Exporta esta guía a PDF
+├── entrega/
+│   ├── documento-tecnico.html / .pdf
+│   ├── guia-demostracion.md
+│   ├── guia-proyecto.html / .pdf
+│   ├── index.html
+│   ├── pruebas-unitarias.txt / prueba-navegador.txt
+│   ├── validacion-documento.json
+│   └── evidencias/             Capturas, exportaciones y manifest
+└── node_modules/               Dependencias instaladas por npm</pre>
+  <div class="note"><strong>No todo el proyecto se ejecuta en el navegador.</strong>
+  <code>public/</code> contiene el frontend; <code>server.js</code> se ejecuta con
+  Node. <code>tests/</code>, <code>scripts/</code> y <code>entrega/</code> son apoyo.
+  No se necesitan para que el usuario abra la aplicación.</div>
+</section>
+
+<section class="chapter" id="servidor">
+  <h2>3. Raíz: server.js</h2>
+  <p><strong>Función:</strong> iniciar el servidor HTTP, entregar archivos de
+  <code>public/</code>, atender la API y leer/escribir <code>data/db.json</code>.
+  Se ejecuta con <code>node server.js</code>, no con una etiqueta de script HTML.</p>
+  <h3>Herramientas de Node que utiliza</h3>
+  <table>
+    <tr><th>Módulo</th><th>Para qué sirve aquí</th></tr>
+    <tr><td><code>http</code></td><td>Crea el servidor y recibe solicitudes.</td></tr>
+    <tr><td><code>fs</code></td><td>Lee archivos y guarda el JSON del backend.</td></tr>
+    <tr><td><code>path</code></td><td>Construye rutas y verifica que un archivo esté dentro de public.</td></tr>
+    <tr><td><code>URL</code></td><td>Interpreta URLs con la API moderna WHATWG.</td></tr>
+  </table>
+  <p>No usa Express ni un framework de backend. <code>PORT</code> toma
+  <code>process.env.PORT</code> o 3000. <code>__dirname</code> permite localizar
+  carpetas desde la ubicación de <code>server.js</code>.</p>
+  <h3>Funciones que debes reconocer</h3>
+  <table>
+    <tr><th>Función</th><th>Explicación</th></tr>
+    <tr><td><code>loadDB()</code></td><td>Lee db.json y convierte el texto JSON en un objeto JavaScript.</td></tr>
+    <tr><td><code>saveDB(db)</code></td><td>Escribe un temporal y lo renombra. Publica datos y recibos juntos, sin truncar directamente el archivo anterior.</td></tr>
+    <tr><td><code>sendJSON()</code></td><td>Envía estado HTTP, encabezados y respuesta JSON.</td></tr>
+    <tr><td><code>readBody(req)</code></td><td>Reúne los fragmentos del cuerpo, limita su tamaño y exige un objeto JSON.</td></tr>
+    <tr><td><code>findSong()</code></td><td>Busca una canción por su ID dentro de los álbumes.</td></tr>
+    <tr><td><code>handleAPI()</code></td><td>Selecciona qué operación ejecutar según método HTTP y ruta.</td></tr>
+    <tr><td><code>serveStatic()</code></td><td>Entrega HTML, CSS, JS e imágenes; bloquea rutas fuera de public.</td></tr>
+  </table>
+  <h3>Cómo decide qué responder</h3>
+  <pre>Solicitud recibida
+    ├─ ¿La ruta empieza con /api/? → handleAPI()
+    └─ Si no                       → serveStatic()</pre>
+  <p>Por ejemplo, <code>/js/app.js</code> corresponde al archivo
+  <code>public/js/app.js</code>. En cambio, <code>/api/ratings</code> no es una
+  carpeta física: es una ruta programada que devuelve datos.</p>
+  <p class="summary"><strong>Recuerda:</strong> el navegador no escribe
+  <code>data/db.json</code> directamente. Debe pedir al backend que lo haga.</p>
+</section>
+
+<section class="chapter" id="api">
+  <h2>3.1. Rutas de la API</h2>
+  <p>Una API es un conjunto de puertas de entrada para consultar o cambiar datos.
+  El método indica la acción y la ruta identifica el recurso.</p>
+  <table>
+    <tr><th>Método y ruta</th><th>Qué recibe / qué hace</th></tr>
+    <tr><td><code>GET /api/albums</code></td><td>Devuelve el catálogo completo con canciones.</td></tr>
+    <tr><td><code>GET /api/ratings</code></td><td>Devuelve el objeto de calificaciones del servidor.</td></tr>
+    <tr><td><code>PUT /api/ratings/:songId</code></td><td>Recibe score y, opcionalmente, operationId. Crea o modifica la calificación; score 0 la quita.</td></tr>
+    <tr><td><code>GET /api/setlist</code></td><td>Devuelve canciones del setlist con título, duración, álbum y portada.</td></tr>
+    <tr><td><code>POST /api/setlist</code></td><td>Recibe songId y agrega la canción si no está repetida.</td></tr>
+    <tr><td><code>PUT /api/setlist</code></td><td>Recibe order para reemplazar el orden, o clear: true para vaciarlo.</td></tr>
+    <tr><td><code>DELETE /api/setlist/:songId</code></td><td>Quita una canción del setlist.</td></tr>
+  </table>
+  <h3>Ejemplo de actualización</h3>
+  <pre>PUT /api/ratings/killing-is-my-business-01
+{
+  "score": 5,
+  "operationId": "UUID-v4-del-envio"
+}</pre>
+  <p>El UUID anterior es un marcador explicativo: una solicitud real debe incluir
+  un UUID v4 válido. La app lo genera con <code>crypto.randomUUID()</code>.</p>
+  <p>El backend comprueba que la canción exista y el score sea entero entre 0 y 5.
+  Si hay un recibo para ese UUID, verifica que los datos coincidan. Si ya lo
+  procesó, responde sin repetir la escritura; si el UUID contiene otros datos,
+  devuelve 409. Sin recibo, guarda el cambio y su confirmación.</p>
+  <h3>Estados HTTP frecuentes</h3>
+  <ul>
+    <li><strong>200:</strong> operación o consulta correcta.</li>
+    <li><strong>201:</strong> canción agregada al setlist.</li>
+    <li><strong>400:</strong> datos o URL inválidos.</li>
+    <li><strong>403:</strong> acceso fuera de la carpeta pública.</li>
+    <li><strong>404:</strong> canción, archivo o ruta no encontrado.</li>
+    <li><strong>409:</strong> duplicado en setlist o conflicto del UUID.</li>
+    <li><strong>500:</strong> error interno inesperado.</li>
+  </ul>
+  <div class="note">Crear una calificación es CREATE aunque use PUT. El endpoint
+  hace <strong>upsert</strong>: inserta si falta la clave y actualiza si existe.
+  No confundas una operación de datos con el nombre de un método HTTP.</div>
+</section>
+
+<section class="chapter" id="configuracion">
+  <h2>3.2. Configuración y carpetas automáticas</h2>
+  <h3>README.md</h3>
+  <p>Es la entrada a la documentación: ejecución, estructura, API, sincronización
+  y pruebas. La extensión <code>.md</code> significa Markdown: texto con títulos,
+  listas y bloques de código. No ejecuta la aplicación.</p>
+  <h3>package.json</h3>
+  <p>Describe el proyecto para npm y define comandos. <code>npm start</code>
+  ejecuta Node; <code>npm test</code> corre los archivos <code>*.test.js</code>;
+  <code>npm run test:browser</code> corre la integración en Chrome.</p>
+  <p>Solo declara dependencias de desarrollo: <code>fake-indexeddb</code> para
+  pruebas locales y <code>playwright</code> para automatizar Chrome. La app sigue
+  pudiendo arrancar con Node puro, sin instalar esas herramientas.</p>
+  <h3>package-lock.json</h3>
+  <p>Guarda las versiones exactas e integridad de dependencias y subdependencias.
+  Permite reproducir la instalación con <code>npm ci</code>. Se conserva en el
+  repositorio y normalmente lo administra npm, no se edita a mano.</p>
+  <h3>.gitignore y .gitattributes</h3>
+  <p><code>.gitignore</code> excluye <code>node_modules/</code> y el temporal
+  <code>data/db.json.tmp</code>. No significa que borre esos archivos ni que
+  deje de rastrear automáticamente archivos ya versionados.</p>
+  <p><code>.gitattributes</code> fija <code>* text=auto eol=lf</code>: el texto
+  utiliza saltos de línea LF. Git detecta imágenes binarias y no las convierte
+  como si fueran texto. Estos archivos no agregan funcionalidades a la PWA.</p>
+  <h3>.git/</h3>
+  <p>Contiene el historial, ramas, referencias y el índice de Git. El índice es
+  la preparación del próximo commit; no es IndexedDB. No debes editar sus
+  archivos internos manualmente ni borrarla si quieres conservar el historial.</p>
+  <h3>node_modules/</h3>
+  <table>
+    <tr><th>Contenido observado</th><th>Para qué existe</th></tr>
+    <tr><td><code>fake-indexeddb/</code></td><td>Implementación de IndexedDB usada por pruebas Node, no por el usuario final.</td></tr>
+    <tr><td><code>playwright/</code></td><td>Herramientas de automatización del navegador.</td></tr>
+    <tr><td><code>playwright-core/</code></td><td>Motor requerido por Playwright.</td></tr>
+    <tr><td><code>.bin/</code></td><td>Accesos a comandos de paquetes instalados.</td></tr>
+    <tr><td><code>.package-lock.json</code></td><td>Información interna de la instalación de npm.</td></tr>
+  </table>
+  <p class="summary"><strong>No estudies ni modifiques node_modules para entender
+  tu app.</strong> Es código de herramientas externas; se reconstruye con npm ci.
+  No se incluye en el ZIP de código ni en Git.</p>
+</section>
+
+<section class="chapter" id="data">
+  <h2>4. data/: la base del servidor</h2>
+  <p>Esta carpeta conserva <code>db.json</code>, el almacenamiento real que lee y
+  modifica Node. No se utiliza MySQL, MongoDB ni otro motor de base de datos.</p>
+  <h3>Contenido de db.json</h3>
+  <table>
+    <tr><th>Propiedad</th><th>Tipo y significado</th></tr>
+    <tr><td><code>albums</code></td><td>Arreglo del catálogo: cada álbum tiene id, título, año, portada y songs.</td></tr>
+    <tr><td><code>ratings</code></td><td>Objeto que relaciona ID de canción con score, por ejemplo una clave con valor 5.</td></tr>
+    <tr><td><code>setlist</code></td><td>Arreglo ordenado de IDs de canciones. Su posición determina el orden.</td></tr>
+    <tr><td><code>syncReceipts</code></td><td>Objeto de recibos por UUID de envío. Se crea cuando llega la primera operación identificada.</td></tr>
+  </table>
+  <pre>// Ejemplo simplificado, no copia completa del archivo:
+{
+  "albums": [{
+    "id": "killing-is-my-business",
+    "title": "Killing Is My Business… and Business Is Good!",
+    "year": 1985,
+    "cover": "/img/albums/killing-is-my-business.jpg",
+    "songs": [{ "id": "killing-is-my-business-01",
+      "title": "Last Rites / Loved to Deth", "length": 278000 }]
+  }],
+  "ratings": { "killing-is-my-business-01": 5 },
+  "setlist": ["killing-is-my-business-01"],
+  "syncReceipts": { "UUID-del-envio": {
+    "songId": "killing-is-my-business-01", "score": 5 } }
+}</pre>
+  <p>El comentario y el UUID son explicativos: un archivo JSON válido no acepta
+  comentarios y los UUID reales deben cumplir el formato esperado.</p>
+  <h3>Detalles que importan</h3>
+  <ul>
+    <li><code>length</code> está en milisegundos. 278000 se muestra como 4:38.</li>
+    <li>La portada es una ruta web, no una ruta absoluta de Windows.</li>
+    <li>Los IDs no son títulos para mostrar: son identidades que deben ser estables.</li>
+    <li>El servidor solo guarda scores; los estados pending/synced/error pertenecen
+    a IndexedDB, no al objeto ratings remoto.</li>
+    <li>Los recibos no son calificaciones duplicadas: son comprobantes de envíos.</li>
+  </ul>
+  <div class="note">No borres syncReceipts para “limpiar” mientras haya clientes
+  capaces de reenviar. Tampoco edites IDs manualmente: podrían quedar pendientes
+  o referencias al setlist que ya no coincidan.</div>
+  <p>Durante el guardado puede aparecer <code>db.json.tmp</code>. Es transitorio:
+  se escribe completo y luego se renombra. No es una segunda base independiente.</p>
+</section>
+
+<section class="chapter" id="public">
+  <h2>5. public/: lo que recibe el navegador</h2>
+  <p>El servidor publica esta carpeta como raíz web. Por eso
+  <code>public/css/style.css</code> se solicita como <code>/css/style.css</code>,
+  sin escribir “public” en la URL.</p>
+  <h3>index.html: la estructura</h3>
+  <p>Es la única página principal de la aplicación. Contiene el encabezado, las
+  pestañas, el panel de sincronización, los espacios para álbumes y setlist, la
+  ventana modal y las notificaciones.</p>
+  <table>
+    <tr><th>Elemento o ID</th><th>Contenido</th></tr>
+    <tr><td><code>albums-grid</code></td><td>Tarjetas de álbumes; app.js las genera después de leer datos.</td></tr>
+    <tr><td><code>tab-discografia</code> / <code>tab-setlist</code></td><td>Secciones entre las que cambian las pestañas.</td></tr>
+    <tr><td><code>album-modal</code></td><td>Elemento dialog: ventana con portada, título y canciones.</td></tr>
+    <tr><td><code>modal-tracks</code></td><td>Lista de pistas, calaveras y botón de setlist.</td></tr>
+    <tr><td><code>setlist-list</code></td><td>Canciones elegidas y botones para ordenar o quitar.</td></tr>
+    <tr><td><code>sync-message</code> / <code>sync-count</code></td><td>Mensaje de sincronización y contadores.</td></tr>
+    <tr><td><code>btn-sync</code></td><td>Botón para iniciar otro ciclo o reintentar.</td></tr>
+    <tr><td><code>toast</code></td><td>Notificación corta de acciones o errores.</td></tr>
+  </table>
+  <h3>Por qué importa el orden de los scripts</h3>
+  <pre>db.js → crea window.VaultDB
+sync.js → crea window.VaultSync y usa VaultDB al sincronizar
+app.js → usa ambos y conecta los clics con las acciones</pre>
+  <p>Se cargan al final del body, cuando ya existen los elementos HTML. También
+  se registra <code>/sw.js</code> mediante <code>navigator.serviceWorker</code>.
+  Cambiar el orden sin adaptar el código puede producir variables no definidas.</p>
+  <h3>css/style.css: la apariencia</h3>
+  <p>Contiene colores, fuentes, espaciados, cuadrícula de álbumes, modal,
+  calaveras, setlist y adaptación a pantallas pequeñas. Las variables
+  <code>--bg</code>, <code>--red</code> y <code>--silver</code> concentran la paleta.</p>
+  <p>Clases como <code>.sync-pending</code>, <code>.sync-synced</code> y
+  <code>.sync-error</code> colorean estados. El CSS no decide qué score guardar:
+  solo representa visualmente la información que produce JavaScript.</p>
+  <p class="summary"><strong>Analogía:</strong> HTML es el esqueleto; CSS es la
+  presentación; JavaScript es el comportamiento.</p>
+</section>
+
+<section class="chapter" id="app">
+  <h2>5.1. public/js/app.js: la interfaz</h2>
+  <p>Es el archivo que conecta botones, datos y pantalla. Se ejecuta en el
+  navegador. No lee archivos del disco con fs; para datos remotos utiliza HTTP.</p>
+  <h3>El objeto state</h3>
+  <table>
+    <tr><th>Propiedad</th><th>Qué representa</th></tr>
+    <tr><td><code>albums</code></td><td>Catálogo que se mostrará en pantalla.</td></tr>
+    <tr><td><code>songs</code></td><td>Map de ID → canción y álbum, para localizar datos rápidamente.</td></tr>
+    <tr><td><code>ratings</code></td><td>Valores actuales de score para dibujar calaveras.</td></tr>
+    <tr><td><code>setlist</code></td><td>IDs elegidos, en orden.</td></tr>
+    <tr><td><code>currentAlbum</code></td><td>Álbum abierto en el modal.</td></tr>
+    <tr><td><code>ratingRecords</code></td><td>Map con registros locales completos, incluidos estado y error.</td></tr>
+  </table>
+  <p>state facilita el dibujo de la pantalla, pero <strong>no es la persistencia</strong>.
+  Después de recargar se reconstruye desde IndexedDB.</p>
+  <h3>Funciones de carga y representación</h3>
+  <table>
+    <tr><th>Función</th><th>Qué hace</th></tr>
+    <tr><td><code>loadAll()</code></td><td>Muestra datos locales, solicita las tres APIs y mezcla sus resultados sin pisar cambios recientes.</td></tr>
+    <tr><td><code>refreshLocal()</code></td><td>Lee IndexedDB, reconstruye state y refresca las vistas.</td></tr>
+    <tr><td><code>renderAlbums()</code></td><td>Genera las tarjetas de la discografía.</td></tr>
+    <tr><td><code>openAlbum()</code></td><td>Selecciona el álbum, llena sus metadatos y abre el dialog.</td></tr>
+    <tr><td><code>renderTracks()</code></td><td>Dibuja canciones, duraciones, calaveras, estado y botón de setlist.</td></tr>
+    <tr><td><code>renderSetlist()</code></td><td>Dibuja la selección, cuenta canciones y suma la duración.</td></tr>
+    <tr><td><code>renderSync()</code></td><td>Calcula contadores a partir de estados persistidos.</td></tr>
+    <tr><td><code>ratingStatus()</code></td><td>Genera la etiqueta de estado de una canción y su detalle.</td></tr>
+  </table>
+  <div class="example"><strong>“Renderizar” significa dibujar o actualizar una
+  representación.</strong> renderTracks no sincroniza nada: muestra el score que
+  ya se leyó. Guardar datos y dibujarlos son responsabilidades distintas.</div>
+  <p><code>SKULL_SVG</code> es el dibujo vectorial de la calavera, escrito como
+  texto SVG. No necesitas buscar una imagen de calavera en la carpeta img.</p>
+</section>
+
+<section class="chapter" id="acciones">
+  <h2>5.2. app.js: acciones y eventos</h2>
+  <h3>Qué pasa al pulsar un botón</h3>
+  <p>Un listener general de clics usa <code>e.target.closest()</code> para
+  reconocer si pulsaste una pestaña, tarjeta, calavera o acción del setlist.
+  Es <strong>delegación de eventos</strong>: también funciona con botones que se
+  crearon dinámicamente con innerHTML.</p>
+  <table>
+    <tr><th>Función</th><th>Acción</th></tr>
+    <tr><td><code>rate(songId, score)</code></td><td>Guarda con VaultDB.rate, refresca la vista y pide sincronizar. No espera a la red para persistir.</td></tr>
+    <tr><td><code>applySetlist(ids)</code></td><td>Guarda la copia del setlist recibido y relee los datos locales.</td></tr>
+    <tr><td><code>toggleSetlist()</code></td><td>Agrega por POST o quita por DELETE según si la canción ya estaba.</td></tr>
+    <tr><td><code>moveSetlist()</code></td><td>Intercambia dos posiciones y envía el nuevo orden por PUT.</td></tr>
+    <tr><td><code>removeFromSetlist()</code></td><td>Quita una canción desde la vista del setlist.</td></tr>
+    <tr><td><code>clearSetlist()</code></td><td>Envía clear: true y vacía la selección del servidor.</td></tr>
+    <tr><td><code>switchTab()</code></td><td>Muestra una sección y oculta la otra; no abre una página distinta.</td></tr>
+  </table>
+  <h3>Funciones auxiliares</h3>
+  <ul>
+    <li><code>$()</code>: abreviatura de document.querySelector.</li>
+    <li><code>api()</code>: envoltura de fetch para JSON, errores y timeout de
+    10 segundos. Pide red real con X-Vault-Network y cache: no-store.</li>
+    <li><code>esc()</code>: escapa caracteres al insertar texto dentro de HTML.</li>
+    <li><code>fmtTime()</code>: convierte milisegundos en minutos/segundos u horas.</li>
+    <li><code>toast()</code>: muestra un aviso breve y reinicia su temporizador.</li>
+    <li><code>coverImg()</code>: genera la portada o un reemplazo si no existe/falla.</li>
+  </ul>
+  <h3>La comunicación con sync.js</h3>
+  <p>El motor emite el evento personalizado <code>vault-sync</code>. app.js lo
+  escucha, cambia el mensaje, deshabilita el botón mientras corre el ciclo y
+  vuelve a leer IndexedDB. Así el motor de red no depende de IDs del HTML.</p>
+  <p>Al final del archivo se llama a <code>loadAll()</code> y después a
+  <code>VaultSync.start()</code>. Ese es el arranque de la interfaz.</p>
+  <div class="note"><strong>Dos funciones llamadas rate:</strong>
+  <code>app.js → rate()</code> coordina el clic y la pantalla;
+  <code>db.js → VaultDB.rate()</code> hace la transacción local.
+  No son la misma función ni se ejecutan en el servidor.</div>
+  <p>Modificar el setlist sigue necesitando backend. Tener una copia para
+  consultar offline no significa que sus cambios se estén encolando.</p>
+</section>
+
+<section class="chapter" id="db">
+  <h2>5.3. public/js/db.js: IndexedDB</h2>
+  <p>Este archivo crea <code>window.VaultDB</code>. Es una pequeña capa que evita
+  repetir operaciones de IndexedDB en toda la interfaz. No es una librería
+  descargada ni el archivo db.json del servidor.</p>
+  <h3>Qué crea en el navegador</h3>
+  <p>Base <strong>VicsVaultDB</strong>, versión 1, con dos almacenes:</p>
+  <ul>
+    <li><code>snapshots</code>: claves albums y setlist, para copias de consulta.</li>
+    <li><code>ratings</code>: una fila por songId, con índice por status.</li>
+  </ul>
+  <h3>Funciones, una por una</h3>
+  <table>
+    <tr><th>Función</th><th>Qué debes entender</th></tr>
+    <tr><td><code>open()</code></td><td>Abre la conexión; onupgradeneeded crea el esquema. Reutiliza una promesa de conexión y la cierra si cambia la versión.</td></tr>
+    <tr><td><code>transaction()</code></td><td>Envuelve lecturas/escrituras. Resuelve al confirmar toda la transacción en oncomplete; rechaza si aborta.</td></tr>
+    <tr><td><code>read()</code></td><td>Recupera catálogo, setlist y registros de calificaciones.</td></tr>
+    <tr><td><code>mergeRemote()</code></td><td>Importa datos remotos limpios y protege pendientes/errores o ediciones posteriores a un GET.</td></tr>
+    <tr><td><code>saveSetlist()</code></td><td>Guarda la última selección confirmada por el backend para consultarla offline.</td></tr>
+    <tr><td><code>rate()</code></td><td>Crea/modifica la misma fila, aumenta version, marca pending y limpia el mensaje de error anterior.</td></tr>
+    <tr><td><code>prepare()</code></td><td>Guarda la fotografía inmutable del envío con UUID. Si ya existía una operación incierta, reutiliza esa fotografía.</td></tr>
+    <tr><td><code>settle()</code></td><td>Registra error o confirmación del envío. Solo marca synced si la versión actual coincide con la enviada.</td></tr>
+  </table>
+  <h3>Qué significa una transacción</h3>
+  <p>Es una unidad de trabajo sobre uno o más almacenes. Mientras no termine, una
+  petición put que parezca exitosa todavía puede no quedar confirmada. Por eso
+  el código espera <code>tx.oncomplete</code>, no únicamente request.onsuccess.</p>
+  <p>Las transacciones de escritura serializan cambios que afectan los mismos
+  almacenes. La lectura de la fila y su modificación se mantienen juntas para
+  que clics rápidos no calculen el nuevo score sobre una copia arbitraria.</p>
+  <div class="example"><strong>Analogía:</strong> una transacción es una compra
+  completa, no un producto del carrito. Que un producto se haya registrado no
+  significa que el pago total haya quedado confirmado.</div>
+</section>
+
+<section class="chapter" id="registro">
+  <h2>5.4. Cómo leer un registro local</h2>
+  <pre>{
+  "songId": "killing-is-my-business-01",
+  "score": 5,
+  "version": 2,
+  "confirmedScore": 0,
+  "status": "pending",
+  "error": "",
+  "updatedAt": 1790000000000,
+  "operation": {
+    "id": "UUID-v4-del-envio",
+    "version": 2,
+    "score": 5,
+    "type": "CREATE"
+  }
+}</pre>
+  <p class="muted">Ejemplo didáctico. La marca de tiempo y el UUID no describen
+  una ejecución real; para ello consulta los JSON de evidencias.</p>
+  <table>
+    <tr><th>Campo</th><th>Interpretación</th></tr>
+    <tr><td><code>songId</code></td><td>La canción y su calificación comparten una identidad estable.</td></tr>
+    <tr><td><code>score</code></td><td>Valor más reciente que quiere el usuario; 0 representa quitar la calificación.</td></tr>
+    <tr><td><code>version</code></td><td>Contador de ediciones locales. No es la versión del esquema de IndexedDB.</td></tr>
+    <tr><td><code>confirmedScore</code></td><td>Último valor confirmado/importado del servidor; ayuda a identificar CREATE o UPDATE.</td></tr>
+    <tr><td><code>status</code></td><td>pending: falta confirmar; synced: confirmado; error: falló y sigue reenviable.</td></tr>
+    <tr><td><code>error</code></td><td>Mensaje conservado para explicar el fallo.</td></tr>
+    <tr><td><code>updatedAt</code></td><td>Marca de tiempo de la edición local, en milisegundos desde la época Unix.</td></tr>
+    <tr><td><code>operation</code></td><td>Fotografía del envío. Puede tener un score anterior al actual si se editó mientras se enviaba.</td></tr>
+  </table>
+  <p><strong>No hay un tercer almacén llamado “cola”.</strong> La cola lógica
+  está en las propias filas con estado distinto de synced y sus operaciones
+  guardadas. El motor las consulta y procesa.</p>
+  <p>Si creas score 3 y cambias a 5 antes de preparar el envío, queda una fila con
+  5. Si ya comenzó el envío de 3, se conserva su UUID y contenido: primero se
+  confirma ese envío y después se manda el 5 con otra operación.</p>
+  <div class="note">IndexedDB no es una carpeta visible del repositorio. Chrome
+  la administra dentro del perfil del navegador. Inspecciónala en F12 →
+  Application → IndexedDB → VicsVaultDB; actualiza la tabla para ver cambios.</div>
+</section>
+
+<section class="chapter" id="sync">
+  <h2>5.5. public/js/sync.js: el mensajero</h2>
+  <p>Crea <code>window.VaultSync</code>. Busca pendientes, prepara envíos,
+  llama a la API y comunica el resultado a IndexedDB y a la interfaz.</p>
+  <table>
+    <tr><th>Función</th><th>Responsabilidad</th></tr>
+    <tr><td><code>notify()</code></td><td>Emite vault-sync con mensaje y si hay un ciclo en ejecución.</td></tr>
+    <tr><td><code>send(operation)</code></td><td>Hace PUT al backend, limita el tiempo a 10 segundos y valida el ACK completo.</td></tr>
+    <tr><td><code>process()</code></td><td>Lee pendientes/errores, prepara cada operación, envía y confirma; incluye ediciones hechas durante fetch.</td></tr>
+    <tr><td><code>sync(manual)</code></td><td>Coordina un ciclo, evita solapamientos y programa reintentos. manual=true reinicia su límite.</td></tr>
+    <tr><td><code>start()</code></td><td>Registra eventos de red y visibilidad, inicia el sondeo periódico y un primer ciclo.</td></tr>
+  </table>
+  <h3>Sus variables internas</h3>
+  <ul>
+    <li><code>running</code>: promesa del ciclo activo. Si ya existe, devuelve la
+    misma en vez de iniciar otro ciclo en esa pestaña.</li>
+    <li><code>timer</code>: temporizador del siguiente reintento.</li>
+    <li><code>attempts</code>: contador para las esperas progresivas y su límite.</li>
+    <li><code>message</code>: texto del último resultado o progreso.</li>
+  </ul>
+  <h3>Qué se considera una confirmación</h3>
+  <p>No basta con recibir un HTTP satisfactorio. Deben coincidir
+  <code>ok</code>, <code>operationId</code>, <code>songId</code> y
+  <code>score</code>. Una página HTML o JSON incompleto se considera un error.
+  Después <code>settle()</code> verifica también la versión local.</p>
+  <h3>Cuándo intenta sincronizar</h3>
+  <p>Al abrir, al recibir online, volver a la pestaña, pulsar el botón o llegar
+  un reintento programado. Las esperas son 2, 4, 8, 16 y 30 segundos, con hasta
+  cinco reintentos automáticos. Hay además sondeo cada 30 segundos mientras no
+  se agote ese límite. Un ciclo manual permite volver a intentarlo.</p>
+  <p>Si el navegador indica offline, conserva pending. Si indica online pero
+  Node no responde, la petición falla y conserva error. Web Locks coordina
+  pestañas del mismo origen cuando el navegador lo admite.</p>
+  <div class="summary"><strong>Lo que no hace:</strong> no dibuja tarjetas, no
+  guarda directamente archivos del disco y no sincroniza con la app cerrada.
+  Su trabajo es entregar cambios locales y comprobar su confirmación.</div>
+</section>
+
+<section class="chapter" id="pwa">
+  <h2>5.6. sw.js y manifest.webmanifest</h2>
+  <h3>sw.js: el Service Worker</h3>
+  <p>Es JavaScript que el navegador ejecuta en un contexto separado de la página.
+  Su función principal aquí es conservar archivos para volver a abrir la app
+  sin red. La caché actual se llama <code>megadeth-v4</code>.</p>
+  <table>
+    <tr><th>Evento</th><th>Qué hace este proyecto</th></tr>
+    <tr><td><code>install</code></td><td>Precarga HTML, CSS, los tres scripts, manifiesto e iconos; pide archivos frescos y llama a skipWaiting.</td></tr>
+    <tr><td><code>activate</code></td><td>Borra cachés anteriores megadeth-v*, no las ajenas; llama a clients.claim.</td></tr>
+    <tr><td><code>fetch</code></td><td>Decide si responder con caché o red según método, origen y encabezados.</td></tr>
+  </table>
+  <ul>
+    <li>Estáticos: caché primero; si faltan, red y guardar solo éxito.</li>
+    <li>Lecturas de la app con <code>X-Vault-Network: 1</code>: se dejan ir a la
+    red; el respaldo offline lo lee app.js desde IndexedDB.</li>
+    <li>Otros GET de API: red primero y caché como respaldo.</li>
+    <li>Escrituras PUT/POST/DELETE: no se interceptan ni se confirman con caché.</li>
+  </ul>
+  <p>Las portadas se guardan al descargarse, no todas durante install. Una portada
+  nunca descargada puede no aparecer offline aunque el catálogo sí esté guardado.</p>
+  <h3>manifest.webmanifest: identidad de la PWA</h3>
+  <p>Es un archivo JSON con nombre, colores, iconos y forma de apertura de la app
+  instalada. No es código de sincronización ni una base de datos.</p>
+  <table>
+    <tr><th>Campo</th><th>Significado</th></tr>
+    <tr><td><code>name / short_name</code></td><td>Nombre completo y corto al instalar.</td></tr>
+    <tr><td><code>start_url / scope</code></td><td>Dirección inicial y alcance de la aplicación.</td></tr>
+    <tr><td><code>display: standalone</code></td><td>Puede abrirse como ventana de app.</td></tr>
+    <tr><td><code>theme_color / background_color</code></td><td>Colores de integración y apertura.</td></tr>
+    <tr><td><code>icons</code></td><td>Rutas y tamaños de los PNG de instalación.</td></tr>
+  </table>
+  <div class="note"><strong>No confundas tres cosas:</strong> sw.js guarda
+  archivos; IndexedDB guarda registros editables; el manifiesto describe cómo
+  instalar/presentar la PWA. Ninguno sustituye a los otros.</div>
+</section>
+
+<section class="chapter" id="imagenes">
+  <h2>5.7. public/img/: recursos visuales</h2>
+  <h3>img/albums/</h3>
+  <p>Contiene las portadas en JPG. Todas tienen el mismo papel: ilustrar tarjetas,
+  el modal y el setlist. El campo <code>cover</code> del álbum en db.json indica
+  cuál archivo solicitar. No son registros de calificaciones ni código ejecutable.</p>
+  <table>
+    <tr><th>Archivo</th><th>Portada o recurso identificado por el nombre</th></tr>
+    <tr><td><code>killing-is-my-business.jpg</code></td><td>Killing Is My Business… and Business Is Good!</td></tr>
+    <tr><td><code>peace-sells.jpg</code></td><td>Peace Sells… but Who's Buying?</td></tr>
+    <tr><td><code>so-far-so-good-so-what.jpg</code></td><td>So Far, So Good… So What!</td></tr>
+    <tr><td><code>rust-in-peace.jpg</code></td><td>Rust in Peace</td></tr>
+    <tr><td><code>countdown-to-extinction.jpg</code></td><td>Countdown to Extinction</td></tr>
+    <tr><td><code>youthanasia.jpg</code></td><td>Youthanasia</td></tr>
+    <tr><td><code>cryptic-writings.jpg</code></td><td>Cryptic Writings</td></tr>
+    <tr><td><code>risk.jpg</code></td><td>Risk</td></tr>
+    <tr><td><code>the-world-needs-a-hero.jpg</code></td><td>The World Needs a Hero</td></tr>
+    <tr><td><code>united-abominations.jpg</code></td><td>United Abominations</td></tr>
+    <tr><td><code>endgame.jpg</code></td><td>Endgame</td></tr>
+    <tr><td><code>th1rt3en.jpg</code></td><td>TH1RT3EN</td></tr>
+    <tr><td><code>super-collider.jpg</code></td><td>Super Collider</td></tr>
+    <tr><td><code>dystopia.jpg</code></td><td>Dystopia</td></tr>
+    <tr><td><code>the-sick-the-dying-and-the-dead.jpg</code></td><td>The Sick, the Dying… and the Dead!</td></tr>
+    <tr><td><code>megadeth-2026.jpg</code></td><td>Recurso de portada identificado como megadeth-2026.</td></tr>
+  </table>
+  <p>Que un archivo exista no obliga a que una tarjeta lo utilice: el catálogo
+  decide mediante su ruta cover. Si renombras un JPG, también debes corregir la
+  referencia; de lo contrario aparecerá el reemplazo visual o fallará la imagen.</p>
+  <h3>img/icons/</h3>
+  <p><code>icon-192.png</code> y <code>icon-512.png</code> son los iconos de la
+  PWA declarados en el manifiesto para distintos tamaños. No son las portadas.</p>
+</section>
+
+<section class="chapter" id="pruebas">
+  <h2>6. tests/: comprobar que funciona</h2>
+  <p>Las pruebas ejecutan escenarios y verifican condiciones con
+  <code>assert</code>. No son archivos que deba cargar el usuario en la app.</p>
+  <h3>regression.test.js</h3>
+  <p>Comprueba API, cuerpos inválidos, URLs, protección de rutas, escrituras
+  concurrentes, comportamiento del setlist, recibos de operación y caché del
+  Service Worker. Utiliza contextos VM y dobles de HTTP/fs/caché para aislar las
+  pruebas: no inicia ese servidor en tu puerto ni escribe tu base real.</p>
+  <h3>offline.test.js</h3>
+  <p>Ejecuta db.js y sync.js con <code>fake-indexeddb</code> en Node. Comprueba
+  persistencia local, CREATE + UPDATE, versiones durante envío, preservación de
+  pendientes, errores HTTP, ACK inválido y reintentos con el mismo UUID.</p>
+  <p>Esta herramienta es solo de pruebas. El navegador final usa IndexedDB real,
+  no fake-indexeddb.</p>
+  <h3>browser.cjs</h3>
+  <p>Es la integración con Chrome real mediante Playwright. Copia el proyecto a
+  una carpeta temporal y ejecuta su backend real con una base aislada. Allí sí
+  lee y escribe un db.json auténtico, apaga/reinicia Node, corta la red y cierra/
+  reabre Chrome. Comprueba además que la base original se mantenga intacta.</p>
+  <p>Para simular respuesta perdida, <code>route.fetch()</code> deja que el
+  backend guarde; <code>route.abort()</code> impide que el cliente reciba el ACK.
+  Esto es distinto de simular una respuesta exitosa sin guardar nada.</p>
+  <p>Si recibe <code>VAULT_EVIDENCE_DIR</code>, exporta datos, capturas y manifest.
+  Sin esa variable sigue funcionando como prueba de integración.</p>
+  <h3>Extensiones y comandos</h3>
+  <p><code>.cjs</code> declara CommonJS explícitamente; <code>.test.js</code>
+  identifica los archivos seleccionados por el comando de pruebas del proyecto.</p>
+  <pre>npm test                  # regression.test.js + offline.test.js
+npm run test:browser       # browser.cjs, con Chrome real</pre>
+  <div class="note">Que una prueba aislada use dobles es normal. Para la
+  actividad, la evidencia de persistencia real la aporta browser.cjs con el
+  backend y su archivo JSON. Las pruebas no sustituyen tu defensa individual.</div>
+</section>
+
+<section class="chapter" id="scripts">
+  <h2>6.1. scripts/: automatización de apoyo</h2>
+  <p>Esta carpeta contiene programas que ejecutas desde la terminal para preparar
+  documentos y evidencias. No se cargan desde index.html ni participan al calificar.</p>
+  <h3>preparar-entrega.cjs</h3>
+  <ol>
+    <li>Localiza los archivos de pruebas y los ejecuta con Node.</li>
+    <li>Guarda su salida en entrega/pruebas-unitarias.txt.</li>
+    <li>Ejecuta browser.cjs con VAULT_EVIDENCE_DIR para generar capturas y JSON.</li>
+    <li>Lee el manifest generado y construye entrega/index.html como galería.</li>
+    <li>Abre documento-tecnico.html en Chrome y lo imprime a PDF.</li>
+    <li>Comprueba que el documento técnico tenga cinco páginas y guarda su validación.</li>
+  </ol>
+  <p>La opción <code>--pdf-only</code> omite las pruebas y reutiliza la evidencia
+  existente. Aun así necesita su manifest; no significa que pueda exportar sin
+  los archivos previos. También vuelve a generar la galería y el PDF técnico.</p>
+  <pre>node scripts/preparar-entrega.cjs
+node scripts/preparar-entrega.cjs --pdf-only</pre>
+  <h3>exportar-guia.cjs</h3>
+  <p>Exporta esta guía extensa desde HTML a PDF, valida sus enlaces internos y
+  guarda una comprobación de páginas. Está separado para no imponerle el límite
+  de cinco páginas del documento técnico. No vuelve a ejecutar escenarios ni
+  modifica tus calificaciones.</p>
+  <pre>node scripts/exportar-guia.cjs</pre>
+  <h3>Cómo reconocer archivos originales y generados</h3>
+  <table>
+    <tr><th>Fuente que se edita</th><th>Resultado que se genera</th></tr>
+    <tr><td>documento-tecnico.html</td><td>documento-tecnico.pdf</td></tr>
+    <tr><td>guia-proyecto.html</td><td>guia-proyecto.pdf</td></tr>
+    <tr><td>Pruebas y su ejecución real</td><td>Logs, capturas, exportaciones y manifest</td></tr>
+    <tr><td>Plantilla del generador + manifest</td><td>entrega/index.html</td></tr>
+  </table>
+  <p class="summary"><strong>Regla:</strong> si corriges una explicación, edita el
+  HTML fuente y vuelve a exportar. Editar el PDF directamente no actualiza el HTML.
+  Si modificas una galería generada, una nueva ejecución puede reemplazarla.</p>
+</section>
+
+<section class="chapter" id="entrega">
+  <h2>7. entrega/: documentos y resultados</h2>
+  <p>Es material para estudiar y presentar. No contiene el backend activo ni la
+  IndexedDB utilizada por el navegador del usuario.</p>
+  <table>
+    <tr><th>Archivo</th><th>Para qué sirve</th></tr>
+    <tr><td><code>documento-tecnico.html</code></td><td>Fuente editable del informe de cinco páginas: arquitectura, persistencia y sincronización.</td></tr>
+    <tr><td><code>documento-tecnico.pdf</code></td><td>Versión del informe lista para revisar y entregar.</td></tr>
+    <tr><td><code>guia-demostracion.md</code></td><td>Guion del video, pruebas en vivo, preguntas y checklist.</td></tr>
+    <tr><td><code>guia-proyecto.html</code></td><td>Este documento, navegable y editable.</td></tr>
+    <tr><td><code>guia-proyecto.pdf</code></td><td>Versión de esta guía para leer o imprimir.</td></tr>
+    <tr><td><code>index.html</code></td><td>Galería que enlaza documentos y evidencia.</td></tr>
+    <tr><td><code>pruebas-unitarias.txt</code></td><td>Salida capturada de Node con resultados de pruebas.</td></tr>
+    <tr><td><code>prueba-navegador.txt</code></td><td>Salida capturada de la integración real con Chrome.</td></tr>
+    <tr><td><code>validacion-documento.json</code></td><td>Fecha y comprobación del número de páginas del informe técnico.</td></tr>
+    <tr><td><code>validacion-guia.json</code></td><td>Comprobación de exportación y enlaces de esta guía extensa.</td></tr>
+  </table>
+  <h3>entrega/evidencias/</h3>
+  <p>Contiene siete fases numeradas: 01 CREATE offline, 02 persistencia,
+  03 CREATE synced, 04 UPDATE offline, 05 UPDATE synced, 06 respuesta perdida
+  y 07 reintento sin duplicados. Cada fase repite cinco tipos de archivo:</p>
+  <table>
+    <tr><th>Sufijo</th><th>Qué contiene</th></tr>
+    <tr><td><code>-app.png</code></td><td>Captura directa de la app en Chrome.</td></tr>
+    <tr><td><code>-datos.png</code></td><td>Imagen de un visor con exportaciones reales locales/remotas.</td></tr>
+    <tr><td><code>-indexeddb.json</code></td><td>Lectura de VaultDB.read en esa fase; es una exportación, no la base viva.</td></tr>
+    <tr><td><code>-servidor.json</code></td><td>Copia completa del JSON del backend temporal en esa fase.</td></tr>
+    <tr><td><code>-inspeccion.html</code></td><td>Visor legible que produjo la imagen de datos.</td></tr>
+  </table>
+  <p><code>manifest.json</code> reúne fecha, versiones, origen temporal, hashes
+  de fuentes, fases y comprobación de que la base original no cambió.</p>
+  <div class="note">El visor de exportaciones no es DevTools ni una pantalla nueva
+  de tu aplicación. Estas copias no se editan para alterar resultados: si cambia
+  el código o quieres otra evidencia, vuelve a ejecutar las pruebas.</div>
+</section>
+
+<section class="chapter" id="flujos">
+  <h2>8. Cómo viajan los datos</h2>
+  <h3>A. Primera apertura con servidor activo</h3>
+  <ol>
+    <li>Node recibe la visita a / y entrega public/index.html.</li>
+    <li>El navegador descarga CSS y los scripts en orden db → sync → app.</li>
+    <li>loadAll lee IndexedDB. En una primera visita todavía no hay catálogo.</li>
+    <li>Solicita álbumes, ratings y setlist al backend.</li>
+    <li>mergeRemote guarda la información localmente y refreshLocal dibuja.</li>
+    <li>Se registra/activa el Service Worker y se conservan archivos para offline.</li>
+    <li>VaultSync.start prepara eventos y comprueba si quedan pendientes.</li>
+  </ol>
+  <h3>B. Calificar sin conexión</h3>
+  <pre>Clic en una calavera
+ → listener de app.js
+ → rate() de la interfaz
+ → VaultDB.rate(): transacción local
+ → fila por songId con status pending
+ → refreshLocal(): pantalla con el nuevo score
+ → VaultSync.sync(): si no hay red conocida, conserva pending</pre>
+  <p>La operación no necesita que Node responda para quedar localmente guardada.
+  Si el navegador cree que hay red pero el servidor está apagado, el envío puede
+  intentarse y pasar a error, manteniendo los datos.</p>
+  <h3>C. Volver a conectar</h3>
+  <ol>
+    <li>Un evento o el botón inicia sync, que procesa filas pendientes/error.</li>
+    <li>prepare conserva un UUID y una fotografía antes de tocar la red.</li>
+    <li>send manda PUT con score y operationId.</li>
+    <li>Node valida, revisa recibos, guarda ratings + recibo y responde.</li>
+    <li>send valida la respuesta; settle confirma la versión correspondiente.</li>
+    <li>vault-sync avisa a app.js y se actualizan las etiquetas.</li>
+  </ol>
+  <p class="summary"><strong>Pregunta de control:</strong> ¿qué archivo recibe el
+  clic, cuál guarda localmente, cuál envía y cuál escribe el JSON del servidor?
+  Respuesta: app.js → db.js → sync.js → server.js.</p>
+</section>
+
+<section class="chapter" id="casos">
+  <h2>8.1. Casos que suelen confundir</h2>
+  <h3>Crear y editar antes del envío</h3>
+  <p>Score 3 → score 5, sin red y sin una operación ya preparada: se actualiza la
+  misma fila. Al volver la red, prepare toma el 5. No deben aparecer dos
+  calificaciones ni enviarse obligatoriamente el valor intermedio.</p>
+  <h3>Editar mientras una petición está en vuelo</h3>
+  <p>Se envía versión 1 con score 3. Mientras llega su respuesta editas a 5 y la
+  versión local pasa a 2. El ACK de la versión 1 no confirma la 2: settle deja el
+  5 pending, elimina la fotografía confirmada y el motor prepara otro envío.</p>
+  <h3>Servidor guarda, pero la respuesta se pierde</h3>
+  <pre>Cliente manda operación A con score 5
+Servidor guarda score 5 y recibo A
+La respuesta no llega → el cliente conserva A como error
+Cliente reenvía A con el mismo contenido
+Servidor reconoce A → responde sin aplicar otra vez
+Cliente recibe ACK válido → synced</pre>
+  <p>Incluso si después ya se aplicó una operación B más reciente, reenviar A
+  no debe revertir B. El recibo evita repetir la escritura anterior.</p>
+  <h3>Consultar offline no equivale a editar todo offline</h3>
+  <p>El catálogo y la copia del setlist se pueden mostrar localmente.
+  Las calificaciones sí tienen guardado pendiente y sincronización.
+  Agregar, quitar o reordenar canciones del setlist continúa usando la red.</p>
+  <h3>Eliminar una calificación</h3>
+  <p>Pulsar el mismo número de calaveras guarda score 0 localmente y lo manda
+  por PUT. El backend elimina esa clave en ratings. Esta es una acción existente;
+  no se agregó una API DELETE de calificaciones.</p>
+  <h3>Dos dispositivos con ediciones distintas</h3>
+  <p>La solución no tiene resolución avanzada de conflictos. La última operación
+  nueva que procesa el servidor prevalece. La protección de versiones se centra
+  en las ediciones locales durante un envío, no en fusionar datos de varios usuarios.</p>
+  <div class="note">Idempotencia no significa “no permitir modificaciones”.
+  Significa que repetir el mismo envío no vuelve a aplicar su efecto.
+  Un UPDATE legítimo utiliza otra operación y sí cambia el registro.</div>
+</section>
+
+<section class="chapter" id="conceptos">
+  <h2>9. Conceptos y límites</h2>
+  <table>
+    <tr><th>Concepto</th><th>Explicación aplicada a este proyecto</th></tr>
+    <tr><td>Frontend / backend</td><td>Lo que corre en el navegador / lo que corre en Node y atiende peticiones.</td></tr>
+    <tr><td>Persistencia</td><td>Conservar datos después de terminar una ejecución: IndexedDB y db.json, no solo state.</td></tr>
+    <tr><td>JSON</td><td>Formato de intercambio/archivo; JSON.parse convierte texto en objeto y JSON.stringify hace lo inverso.</td></tr>
+    <tr><td>Promesa / async / await</td><td>Representan trabajo asíncrono: esperar una lectura local o respuesta de red sin tratarla como un dato inmediato.</td></tr>
+    <tr><td>DOM</td><td>Representación de la página que app.js consulta y modifica.</td></tr>
+    <tr><td>Map</td><td>Estructura clave/valor en memoria para localizar canciones o registros.</td></tr>
+    <tr><td>UUID</td><td>Identificador de un envío generado por el cliente; no es el ID de canción.</td></tr>
+    <tr><td>ACK</td><td>Confirmación válida del servidor para una operación específica.</td></tr>
+    <tr><td>Origen</td><td>Protocolo + host + puerto. localhost:3000 y localhost:3001 tienen almacenamiento separado.</td></tr>
+    <tr><td>Caché</td><td>Copias de respuestas/archivos; no debe utilizarse como prueba de que una escritura remota ocurrió.</td></tr>
+    <tr><td>CommonJS</td><td>Sistema de módulos Node con require; .cjs lo declara explícitamente.</td></tr>
+    <tr><td>Hash SHA-256</td><td>Huella del contenido de un archivo. Ayuda a identificar qué fuentes produjeron una evidencia.</td></tr>
+  </table>
+  <h3>Lo que NO debes afirmar ante el profesor</h3>
+  <ul>
+    <li>No digas que la app guarda todo en MySQL: utiliza un JSON en Node.</li>
+    <li>No digas que IndexedDB está dentro de data/: está en el navegador.</li>
+    <li>No digas que navigator.onLine confirma que el backend está disponible.</li>
+    <li>No digas que todo el setlist se edita offline: solo tiene copia de consulta.</li>
+    <li>No digas que sincroniza con la app cerrada: no hay Background Sync.</li>
+    <li>No digas que resuelve todos los conflictos entre dispositivos o usuarios.</li>
+  </ul>
+  <p>Está pensada para un usuario y una instancia Node. La base JSON es suficiente
+  para esta demostración, pero no implementa transacciones distribuidas, cuentas
+  ni una estrategia de escalado a varios procesos de servidor.</p>
+</section>
+
+<section class="chapter" id="comandos">
+  <h2>9.1. Comandos y cuidado de los datos</h2>
+  <table>
+    <tr><th>Comando, desde megadeth/</th><th>Resultado</th></tr>
+    <tr><td><code>node server.js</code></td><td>Arranca la app y API en http://localhost:3000. Ctrl+C detiene ese proceso.</td></tr>
+    <tr><td><code>npm start</code></td><td>Atajo configurado para iniciar el mismo servidor.</td></tr>
+    <tr><td><code>npm ci</code></td><td>Instala herramientas de desarrollo siguiendo package-lock.</td></tr>
+    <tr><td><code>npm test</code></td><td>Ejecuta pruebas unitarias y de regresión.</td></tr>
+    <tr><td><code>npm run test:browser</code></td><td>Ejecuta la integración real aislada; necesita Chrome.</td></tr>
+    <tr><td><code>node scripts/preparar-entrega.cjs</code></td><td>Regenera pruebas, evidencias, galería e informe técnico PDF.</td></tr>
+    <tr><td><code>node scripts/exportar-guia.cjs</code></td><td>Regenera el PDF de esta guía.</td></tr>
+    <tr><td><code>git status</code></td><td>Muestra archivos modificados/preparados; no inicia ni prueba la app.</td></tr>
+  </table>
+  <h3>¿Qué carpeta modificar según el objetivo?</h3>
+  <ul>
+    <li>Colores o espaciado → public/css/style.css.</li>
+    <li>Estructura de la pantalla → public/index.html.</li>
+    <li>Acciones y vistas → public/js/app.js.</li>
+    <li>Transacciones locales → public/js/db.js.</li>
+    <li>Envíos y reintentos → public/js/sync.js.</li>
+    <li>Validación o API → server.js.</li>
+    <li>Archivos offline → public/sw.js.</li>
+    <li>Explicaciones de estudio → entrega/guia-proyecto.html.</li>
+  </ul>
+  <h3>Reglas de seguridad para estudiar</h3>
+  <p>No borres IndexedDB con pendientes ni cambies de host/puerto pensando que
+  “se perdió” la base. No uses ventanas incógnitas para demostrar persistencia
+  después de cerrar. No modifiques el archivo remoto para fingir una sincronización.</p>
+  <p>Evita editar node_modules y .git. Para experimentar con datos, usa una copia
+  del proyecto como lo hace la prueba de integración. No necesitas borrar tu base
+  personal para ejecutar las pruebas automatizadas.</p>
+</section>
+
+<section class="chapter" id="estudio">
+  <h2>10. Ruta de estudio recomendada</h2>
+  <p>No necesitas memorizar todo a la vez. Recorre el código en este orden:</p>
+  <ol>
+    <li><strong>Abre la app:</strong> identifica catálogo, modal, calaveras, setlist
+    y panel de sincronización. Relaciona cada vista con su elemento HTML.</li>
+    <li><strong>Lee index.html:</strong> localiza los IDs que app.js utiliza.</li>
+    <li><strong>Lee state y renderTracks en app.js:</strong> entiende de dónde sale
+    cada título, score, etiqueta y botón.</li>
+    <li><strong>Sigue un clic:</strong> listener → rate de app.js → VaultDB.rate.</li>
+    <li><strong>Lee db.js:</strong> open, transaction, rate, prepare y settle.</li>
+    <li><strong>Lee sync.js:</strong> sync → process → send y validación del ACK.</li>
+    <li><strong>Lee server.js:</strong> encuentra PUT de ratings, recibos y saveDB.</li>
+    <li><strong>Regresa a sw.js:</strong> distingue caché de archivos y datos locales.</li>
+    <li><strong>Ejecuta pruebas:</strong> observa qué condición verifica cada caso.</li>
+  </ol>
+  <h3>Ejercicio 1: “explica una calavera”</h3>
+  <p>Sin leer un guion, explica dónde se detecta el clic, dónde queda guardado el
+  score, quién lo envía y cuándo cambia su etiqueta a sincronizado. Debes poder
+  mencionar los cuatro archivos y mostrar las funciones.</p>
+  <h3>Ejercicio 2: “encuentra el dato”</h3>
+  <p>Elige una canción y localiza su ID en el catálogo, su score local en DevTools
+  y su clave remota en db.json. Verifica que no estás confundiendo songId con UUID.</p>
+  <h3>Ejercicio 3: “explica una falla”</h3>
+  <p>Detén Node con red disponible, cambia un score y explica por qué puede aparecer
+  error aunque tengas Internet. Reinicia Node y muestra cómo se conserva el cambio.</p>
+  <h3>Preguntas de repaso con respuesta corta</h3>
+  <ul>
+    <li>¿Qué carpeta se publica? <strong>public/.</strong></li>
+    <li>¿Quién escribe db.json? <strong>server.js mediante fs.</strong></li>
+    <li>¿Qué guarda operaciones pendientes? <strong>ratings de IndexedDB.</strong></li>
+    <li>¿Qué sobrevive a recargar: state o IndexedDB? <strong>IndexedDB.</strong></li>
+    <li>¿Qué evita repetir una operación remota? <strong>UUID + recibo persistente.</strong></li>
+    <li>¿Dónde están las evidencias y no la app? <strong>entrega/.</strong></li>
+  </ul>
+  <div class="summary"><strong>Explicación final en una frase:</strong>
+  “Mi frontend guarda primero la calificación en IndexedDB, el motor envía una
+  operación identificada al backend de Node y solo la marca sincronizada cuando
+  el servidor confirma que quedó persistida sin duplicar el envío”.</div>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,28 @@
+✔ RF01/04: offline CREATE persists after reopening IndexedDB (13.3905ms)
+✔ RF05: CREATE + UPDATE coalesces into one record with its latest score (4.5539ms)
+✔ RF05/06: editing during an in-flight request remains pending after the old ACK (3.7645ms)
+✔ Remote refresh never overwrites pending/error records or newer synced edits (3.3963ms)
+✔ RF07: HTTP errors retain the operation, expose error and schedule a retry (26.4589ms)
+✔ RF06/08: lost server response retries the same UUID and does not create copies (4.0243ms)
+✔ Only one sync cycle runs per tab, and edits made during fetch are subsequently sent (2.9169ms)
+✔ Malformed ACKs and backend outages never mark a record synced (2.7695ms)
+✔ Removing a rating retains the existing zero-score behavior without losing pending state (3.0509ms)
+✔ Concurrent writes preserve ratings, setlist additions and unrelated data (8.8342ms)
+✔ Concurrent duplicate additions still return 409 (1.9817ms)
+✔ Existing rating and setlist operations keep their API behavior (3.6133ms)
+✔ Non-object bodies and malformed URLs return 400 (4.7247ms)
+✔ Static paths cannot escape into a directory sharing the public prefix (2.8723ms)
+✔ WHATWG parsing preserves query handling, invalid URL errors and traversal protection (2.1013ms)
+✔ Worker caches successful API and static responses, but not errors (29.0203ms)
+✔ Worker serves cached data offline and handles a missing fallback (1.7465ms)
+✔ Cache failures do not discard successful network responses (1.6231ms)
+✔ Worker ignores mutations and other origins; cleanup preserves unrelated caches (1.7257ms)
+✔ Lost ACK retries do not duplicate or roll back later updates (2.4056ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 241.4492

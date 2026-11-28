@@ -1,0 +1,1020 @@
+{
+  "albums": [
+    {
+      "id": "killing-is-my-business",
+      "title": "Killing Is My Business… and Business Is Good!",
+      "year": 1985,
+      "cover": "/img/albums/killing-is-my-business.jpg",
+      "songs": [
+        {
+          "id": "killing-is-my-business-01",
+          "title": "Last Rites / Loved to Deth",
+          "length": 278000
+        },
+        {
+          "id": "killing-is-my-business-02",
+          "title": "Killing Is My Business… and Business Is Good!",
+          "length": 182000
+        },
+        {
+          "id": "killing-is-my-business-03",
+          "title": "Skull Beneath the Skin",
+          "length": 222000
+        },
+        {
+          "id": "killing-is-my-business-04",
+          "title": "These Boots",
+          "length": 219000
+        },
+        {
+          "id": "killing-is-my-business-05",
+          "title": "Rattlehead",
+          "length": 219000
+        },
+        {
+          "id": "killing-is-my-business-06",
+          "title": "Chosen Ones",
+          "length": 170000
+        },
+        {
+          "id": "killing-is-my-business-07",
+          "title": "Looking Down the Cross",
+          "length": 298000
+        },
+        {
+          "id": "killing-is-my-business-08",
+          "title": "Mechanix",
+          "length": 260000
+        }
+      ]
+    },
+    {
+      "id": "peace-sells",
+      "title": "Peace Sells… but Who’s Buying?",
+      "year": 1986,
+      "cover": "/img/albums/peace-sells.jpg",
+      "songs": [
+        {
+          "id": "peace-sells-01",
+          "title": "Wake Up Dead",
+          "length": 220960
+        },
+        {
+          "id": "peace-sells-02",
+          "title": "The Conjuring",
+          "length": 304266
+        },
+        {
+          "id": "peace-sells-03",
+          "title": "Peace Sells",
+          "length": 244106
+        },
+        {
+          "id": "peace-sells-04",
+          "title": "Devil’s Island",
+          "length": 305600
+        },
+        {
+          "id": "peace-sells-05",
+          "title": "Good Mourning / Black Friday",
+          "length": 401666
+        },
+        {
+          "id": "peace-sells-06",
+          "title": "Bad Omen",
+          "length": 245333
+        },
+        {
+          "id": "peace-sells-07",
+          "title": "I Ain’t Superstitious",
+          "length": 166226
+        },
+        {
+          "id": "peace-sells-08",
+          "title": "My Last Words",
+          "length": 287466
+        }
+      ]
+    },
+    {
+      "id": "so-far-so-good-so-what",
+      "title": "So Far, So Good… So What!",
+      "year": 1988,
+      "cover": "/img/albums/so-far-so-good-so-what.jpg",
+      "songs": [
+        {
+          "id": "so-far-so-good-so-what-01",
+          "title": "Into the Lungs of Hell",
+          "length": 207000
+        },
+        {
+          "id": "so-far-so-good-so-what-02",
+          "title": "Set the World Afire",
+          "length": 350000
+        },
+        {
+          "id": "so-far-so-good-so-what-03",
+          "title": "Anarchy in the U.K.",
+          "length": 180000
+        },
+        {
+          "id": "so-far-so-good-so-what-04",
+          "title": "Mary Jane",
+          "length": 262000
+        },
+        {
+          "id": "so-far-so-good-so-what-05",
+          "title": "502",
+          "length": 207000
+        },
+        {
+          "id": "so-far-so-good-so-what-06",
+          "title": "In My Darkest Hour",
+          "length": 378000
+        },
+        {
+          "id": "so-far-so-good-so-what-07",
+          "title": "Liar",
+          "length": 199000
+        },
+        {
+          "id": "so-far-so-good-so-what-08",
+          "title": "Hook in Mouth",
+          "length": 281000
+        }
+      ]
+    },
+    {
+      "id": "rust-in-peace",
+      "title": "Rust in Peace",
+      "year": 1990,
+      "cover": "/img/albums/rust-in-peace.jpg",
+      "songs": [
+        {
+          "id": "rust-in-peace-01",
+          "title": "Holy Wars… The Punishment Due",
+          "length": 396133
+        },
+        {
+          "id": "rust-in-peace-02",
+          "title": "Hangar 18",
+          "length": 314560
+        },
+        {
+          "id": "rust-in-peace-03",
+          "title": "Take No Prisoners",
+          "length": 208506
+        },
+        {
+          "id": "rust-in-peace-04",
+          "title": "Five Magics",
+          "length": 342826
+        },
+        {
+          "id": "rust-in-peace-05",
+          "title": "Poison Was the Cure",
+          "length": 178466
+        },
+        {
+          "id": "rust-in-peace-06",
+          "title": "Lucretia",
+          "length": 238173
+        },
+        {
+          "id": "rust-in-peace-07",
+          "title": "Tornado of Souls",
+          "length": 322933
+        },
+        {
+          "id": "rust-in-peace-08",
+          "title": "Dawn Patrol",
+          "length": 110533
+        },
+        {
+          "id": "rust-in-peace-09",
+          "title": "Rust in Peace… Polaris",
+          "length": 336760
+        }
+      ]
+    },
+    {
+      "id": "countdown-to-extinction",
+      "title": "Countdown to Extinction",
+      "year": 1992,
+      "cover": "/img/albums/countdown-to-extinction.jpg",
+      "songs": [
+        {
+          "id": "countdown-to-extinction-01",
+          "title": "Skin o’ My Teeth",
+          "length": 197000
+        },
+        {
+          "id": "countdown-to-extinction-02",
+          "title": "Symphony of Destruction",
+          "length": 242533
+        },
+        {
+          "id": "countdown-to-extinction-03",
+          "title": "Architecture of Aggression",
+          "length": 214733
+        },
+        {
+          "id": "countdown-to-extinction-04",
+          "title": "Foreclosure of a Dream",
+          "length": 257200
+        },
+        {
+          "id": "countdown-to-extinction-05",
+          "title": "Sweating Bullets",
+          "length": 303373
+        },
+        {
+          "id": "countdown-to-extinction-06",
+          "title": "This Was My Life",
+          "length": 222026
+        },
+        {
+          "id": "countdown-to-extinction-07",
+          "title": "Countdown to Extinction",
+          "length": 256840
+        },
+        {
+          "id": "countdown-to-extinction-08",
+          "title": "High Speed Dirt",
+          "length": 253000
+        },
+        {
+          "id": "countdown-to-extinction-09",
+          "title": "Psychotron",
+          "length": 282133
+        },
+        {
+          "id": "countdown-to-extinction-10",
+          "title": "Captive Honour",
+          "length": 254760
+        },
+        {
+          "id": "countdown-to-extinction-11",
+          "title": "Ashes in Your Mouth",
+          "length": 370000
+        }
+      ]
+    },
+    {
+      "id": "youthanasia",
+      "title": "Youthanasia",
+      "year": 1994,
+      "cover": "/img/albums/youthanasia.jpg",
+      "songs": [
+        {
+          "id": "youthanasia-01",
+          "title": "Reckoning Day",
+          "length": 274960
+        },
+        {
+          "id": "youthanasia-02",
+          "title": "Train of Consequences",
+          "length": 206066
+        },
+        {
+          "id": "youthanasia-03",
+          "title": "Addicted to Chaos",
+          "length": 326466
+        },
+        {
+          "id": "youthanasia-04",
+          "title": "À tout le monde",
+          "length": 267000
+        },
+        {
+          "id": "youthanasia-05",
+          "title": "Elysian Fields",
+          "length": 243400
+        },
+        {
+          "id": "youthanasia-06",
+          "title": "The Killing Road",
+          "length": 237000
+        },
+        {
+          "id": "youthanasia-07",
+          "title": "Blood of Heroes",
+          "length": 237000
+        },
+        {
+          "id": "youthanasia-08",
+          "title": "Family Tree",
+          "length": 247360
+        },
+        {
+          "id": "youthanasia-09",
+          "title": "Youthanasia",
+          "length": 249000
+        },
+        {
+          "id": "youthanasia-10",
+          "title": "I Thought I Knew It All",
+          "length": 224000
+        },
+        {
+          "id": "youthanasia-11",
+          "title": "Black Curtains",
+          "length": 219133
+        },
+        {
+          "id": "youthanasia-12",
+          "title": "Victory",
+          "length": 266000
+        }
+      ]
+    },
+    {
+      "id": "cryptic-writings",
+      "title": "Cryptic Writings",
+      "year": 1997,
+      "cover": "/img/albums/cryptic-writings.jpg",
+      "songs": [
+        {
+          "id": "cryptic-writings-01",
+          "title": "Trust",
+          "length": 311493
+        },
+        {
+          "id": "cryptic-writings-02",
+          "title": "Almost Honest",
+          "length": 242906
+        },
+        {
+          "id": "cryptic-writings-03",
+          "title": "Use the Man",
+          "length": 275866
+        },
+        {
+          "id": "cryptic-writings-04",
+          "title": "Mastermind",
+          "length": 228533
+        },
+        {
+          "id": "cryptic-writings-05",
+          "title": "The Disintegrators",
+          "length": 170360
+        },
+        {
+          "id": "cryptic-writings-06",
+          "title": "I’ll Get Even",
+          "length": 263640
+        },
+        {
+          "id": "cryptic-writings-07",
+          "title": "Sin",
+          "length": 186400
+        },
+        {
+          "id": "cryptic-writings-08",
+          "title": "A Secret Place",
+          "length": 329226
+        },
+        {
+          "id": "cryptic-writings-09",
+          "title": "Have Cool, Will Travel",
+          "length": 208733
+        },
+        {
+          "id": "cryptic-writings-10",
+          "title": "She‐Wolf",
+          "length": 216066
+        },
+        {
+          "id": "cryptic-writings-11",
+          "title": "Vortex",
+          "length": 218240
+        },
+        {
+          "id": "cryptic-writings-12",
+          "title": "FFF",
+          "length": 158466
+        }
+      ]
+    },
+    {
+      "id": "risk",
+      "title": "Risk",
+      "year": 1999,
+      "cover": "/img/albums/risk.jpg",
+      "songs": [
+        {
+          "id": "risk-01",
+          "title": "Insomnia",
+          "length": 255000
+        },
+        {
+          "id": "risk-02",
+          "title": "Prince of Darkness",
+          "length": 386000
+        },
+        {
+          "id": "risk-03",
+          "title": "Enter the Arena",
+          "length": 43000
+        },
+        {
+          "id": "risk-04",
+          "title": "Crush ’Em",
+          "length": 294000
+        },
+        {
+          "id": "risk-05",
+          "title": "Breadline",
+          "length": 272000
+        },
+        {
+          "id": "risk-06",
+          "title": "The Doctor Is Calling",
+          "length": 344000
+        },
+        {
+          "id": "risk-07",
+          "title": "I’ll Be There",
+          "length": 313000
+        },
+        {
+          "id": "risk-08",
+          "title": "Wanderlust",
+          "length": 348000
+        },
+        {
+          "id": "risk-09",
+          "title": "Ecstasy",
+          "length": 271000
+        },
+        {
+          "id": "risk-10",
+          "title": "Seven",
+          "length": 286000
+        },
+        {
+          "id": "risk-11",
+          "title": "Time: The Beginning",
+          "length": 190000
+        },
+        {
+          "id": "risk-12",
+          "title": "Time: The End",
+          "length": 161000
+        },
+        {
+          "id": "risk-13",
+          "title": "Insomnia (Jeff Balding mix)",
+          "length": 259000
+        },
+        {
+          "id": "risk-14",
+          "title": "Breadline (The Active Mix by Jack Joseph Puig)",
+          "length": 268000
+        },
+        {
+          "id": "risk-15",
+          "title": "Crush ’Em (Jock mix)",
+          "length": 310000
+        }
+      ]
+    },
+    {
+      "id": "the-world-needs-a-hero",
+      "title": "The World Needs a Hero",
+      "year": 2000,
+      "cover": "/img/albums/the-world-needs-a-hero.jpg",
+      "songs": [
+        {
+          "id": "the-world-needs-a-hero-01",
+          "title": "Disconnect",
+          "length": 320133
+        },
+        {
+          "id": "the-world-needs-a-hero-02",
+          "title": "The World Needs a Hero",
+          "length": 232000
+        },
+        {
+          "id": "the-world-needs-a-hero-03",
+          "title": "Moto Psycho",
+          "length": 186226
+        },
+        {
+          "id": "the-world-needs-a-hero-04",
+          "title": "1000 Times Goodbye",
+          "length": 385600
+        },
+        {
+          "id": "the-world-needs-a-hero-05",
+          "title": "Burning Bridges",
+          "length": 320533
+        },
+        {
+          "id": "the-world-needs-a-hero-06",
+          "title": "Promises",
+          "length": 268706
+        },
+        {
+          "id": "the-world-needs-a-hero-07",
+          "title": "Recipe for Hate... Warhorse",
+          "length": 318826
+        },
+        {
+          "id": "the-world-needs-a-hero-08",
+          "title": "Losing My Senses",
+          "length": 280933
+        },
+        {
+          "id": "the-world-needs-a-hero-09",
+          "title": "Dread and the Fugitive Mind",
+          "length": 265133
+        },
+        {
+          "id": "the-world-needs-a-hero-10",
+          "title": "Silent Scorn",
+          "length": 102666
+        },
+        {
+          "id": "the-world-needs-a-hero-11",
+          "title": "Return to Hangar",
+          "length": 239666
+        },
+        {
+          "id": "the-world-needs-a-hero-12",
+          "title": "When",
+          "length": 554173
+        }
+      ]
+    },
+    {
+      "id": "united-abominations",
+      "title": "United Abominations",
+      "year": 2007,
+      "cover": "/img/albums/united-abominations.jpg",
+      "songs": [
+        {
+          "id": "united-abominations-01",
+          "title": "Sleepwalker",
+          "length": 353600
+        },
+        {
+          "id": "united-abominations-02",
+          "title": "Washington Is Next!",
+          "length": 319360
+        },
+        {
+          "id": "united-abominations-03",
+          "title": "Never Walk Alone… A Call to Arms",
+          "length": 234960
+        },
+        {
+          "id": "united-abominations-04",
+          "title": "United Abominations",
+          "length": 335360
+        },
+        {
+          "id": "united-abominations-05",
+          "title": "Gears of War",
+          "length": 265973
+        },
+        {
+          "id": "united-abominations-06",
+          "title": "Blessed Are the Dead",
+          "length": 242360
+        },
+        {
+          "id": "united-abominations-07",
+          "title": "Play for Blood",
+          "length": 229160
+        },
+        {
+          "id": "united-abominations-08",
+          "title": "À tout le monde (Set Me Free)",
+          "length": 251186
+        },
+        {
+          "id": "united-abominations-09",
+          "title": "Amerikhastan",
+          "length": 223880
+        },
+        {
+          "id": "united-abominations-10",
+          "title": "You’re Dead",
+          "length": 198653
+        },
+        {
+          "id": "united-abominations-11",
+          "title": "Burnt Ice",
+          "length": 227186
+        }
+      ]
+    },
+    {
+      "id": "endgame",
+      "title": "Endgame",
+      "year": 2009,
+      "cover": "/img/albums/endgame.jpg",
+      "songs": [
+        {
+          "id": "endgame-01",
+          "title": "Dialectic Chaos",
+          "length": 147853
+        },
+        {
+          "id": "endgame-02",
+          "title": "This Day We Fight!",
+          "length": 209480
+        },
+        {
+          "id": "endgame-03",
+          "title": "44 Minutes",
+          "length": 279253
+        },
+        {
+          "id": "endgame-04",
+          "title": "1,320",
+          "length": 231880
+        },
+        {
+          "id": "endgame-05",
+          "title": "Bite the Hand",
+          "length": 243053
+        },
+        {
+          "id": "endgame-06",
+          "title": "Bodies",
+          "length": 216120
+        },
+        {
+          "id": "endgame-07",
+          "title": "Endgame",
+          "length": 359026
+        },
+        {
+          "id": "endgame-08",
+          "title": "The Hardest Part of Letting Go... Sealed With a Kiss",
+          "length": 283906
+        },
+        {
+          "id": "endgame-09",
+          "title": "Head Crusher",
+          "length": 208080
+        },
+        {
+          "id": "endgame-10",
+          "title": "How the Story Ends",
+          "length": 270880
+        },
+        {
+          "id": "endgame-11",
+          "title": "The Right to Go Insane",
+          "length": 258213
+        }
+      ]
+    },
+    {
+      "id": "th1rt3en",
+      "title": "Th1rt3en",
+      "year": 2011,
+      "cover": "/img/albums/th1rt3en.jpg",
+      "songs": [
+        {
+          "id": "th1rt3en-01",
+          "title": "Sudden Death",
+          "length": 307306
+        },
+        {
+          "id": "th1rt3en-02",
+          "title": "Public Enemy No. 1",
+          "length": 255333
+        },
+        {
+          "id": "th1rt3en-03",
+          "title": "Whose Life (Is It Anyways?)",
+          "length": 230053
+        },
+        {
+          "id": "th1rt3en-04",
+          "title": "We the People",
+          "length": 273293
+        },
+        {
+          "id": "th1rt3en-05",
+          "title": "Guns, Drugs, & Money",
+          "length": 259813
+        },
+        {
+          "id": "th1rt3en-06",
+          "title": "Never Dead",
+          "length": 272680
+        },
+        {
+          "id": "th1rt3en-07",
+          "title": "New World Order",
+          "length": 236493
+        },
+        {
+          "id": "th1rt3en-08",
+          "title": "Fast Lane",
+          "length": 244013
+        },
+        {
+          "id": "th1rt3en-09",
+          "title": "Black Swan",
+          "length": 250120
+        },
+        {
+          "id": "th1rt3en-10",
+          "title": "Wrecker",
+          "length": 231800
+        },
+        {
+          "id": "th1rt3en-11",
+          "title": "Millennium of the Blind",
+          "length": 255373
+        },
+        {
+          "id": "th1rt3en-12",
+          "title": "Deadly Nightshade",
+          "length": 295453
+        },
+        {
+          "id": "th1rt3en-13",
+          "title": "13",
+          "length": 349760
+        }
+      ]
+    },
+    {
+      "id": "super-collider",
+      "title": "Super Collider",
+      "year": 2013,
+      "cover": "/img/albums/super-collider.jpg",
+      "songs": [
+        {
+          "id": "super-collider-01",
+          "title": "Kingmaker",
+          "length": 256440
+        },
+        {
+          "id": "super-collider-02",
+          "title": "Super Collider",
+          "length": 251973
+        },
+        {
+          "id": "super-collider-03",
+          "title": "Burn!",
+          "length": 251280
+        },
+        {
+          "id": "super-collider-04",
+          "title": "Built for War",
+          "length": 237613
+        },
+        {
+          "id": "super-collider-05",
+          "title": "Off the Edge",
+          "length": 251680
+        },
+        {
+          "id": "super-collider-06",
+          "title": "Dance in the Rain",
+          "length": 285906
+        },
+        {
+          "id": "super-collider-07",
+          "title": "Beginning of Sorrow",
+          "length": 231253
+        },
+        {
+          "id": "super-collider-08",
+          "title": "The Blackest Crow",
+          "length": 267853
+        },
+        {
+          "id": "super-collider-09",
+          "title": "Forget to Remember",
+          "length": 268213
+        },
+        {
+          "id": "super-collider-10",
+          "title": "Don’t Turn Your Back…",
+          "length": 227226
+        },
+        {
+          "id": "super-collider-11",
+          "title": "Cold Sweat",
+          "length": 190040
+        }
+      ]
+    },
+    {
+      "id": "dystopia",
+      "title": "Dystopia",
+      "year": 2016,
+      "cover": "/img/albums/dystopia.jpg",
+      "songs": [
+        {
+          "id": "dystopia-01",
+          "title": "The Threat Is Real",
+          "length": 262000
+        },
+        {
+          "id": "dystopia-02",
+          "title": "Dystopia",
+          "length": 299000
+        },
+        {
+          "id": "dystopia-03",
+          "title": "Fatal Illusion",
+          "length": 255000
+        },
+        {
+          "id": "dystopia-04",
+          "title": "Death From Within",
+          "length": 287000
+        },
+        {
+          "id": "dystopia-05",
+          "title": "Bullet to the Brain",
+          "length": 269000
+        },
+        {
+          "id": "dystopia-06",
+          "title": "Post American World",
+          "length": 265000
+        },
+        {
+          "id": "dystopia-07",
+          "title": "Poisonous Shadows",
+          "length": 362000
+        },
+        {
+          "id": "dystopia-08",
+          "title": "Conquer or Die!",
+          "length": 213000
+        },
+        {
+          "id": "dystopia-09",
+          "title": "Lying in State",
+          "length": 214000
+        },
+        {
+          "id": "dystopia-10",
+          "title": "The Emperor",
+          "length": 232000
+        },
+        {
+          "id": "dystopia-11",
+          "title": "Foreign Policy",
+          "length": 148000
+        }
+      ]
+    },
+    {
+      "id": "the-sick-the-dying-and-the-dead",
+      "title": "The Sick, the Dying… and the Dead!",
+      "year": 2022,
+      "cover": "/img/albums/the-sick-the-dying-and-the-dead.jpg",
+      "songs": [
+        {
+          "id": "the-sick-the-dying-and-the-dead-01",
+          "title": "The Sick, the Dying… and the Dead!",
+          "length": 304000
+        },
+        {
+          "id": "the-sick-the-dying-and-the-dead-02",
+          "title": "Life in Hell",
+          "length": 251000
+        },
+        {
+          "id": "the-sick-the-dying-and-the-dead-03",
+          "title": "Night Stalkers",
+          "length": 398000
+        },
+        {
+          "id": "the-sick-the-dying-and-the-dead-04",
+          "title": "Dogs of Chernobyl",
+          "length": 375000
+        },
+        {
+          "id": "the-sick-the-dying-and-the-dead-05",
+          "title": "Sacrifice",
+          "length": 247000
+        },
+        {
+          "id": "the-sick-the-dying-and-the-dead-06",
+          "title": "Junkie",
+          "length": 219000
+        },
+        {
+          "id": "the-sick-the-dying-and-the-dead-07",
+          "title": "Psychopathy",
+          "length": 80000
+        },
+        {
+          "id": "the-sick-the-dying-and-the-dead-08",
+          "title": "Killing Time",
+          "length": 312000
+        },
+        {
+          "id": "the-sick-the-dying-and-the-dead-09",
+          "title": "Soldier On!",
+          "length": 295000
+        },
+        {
+          "id": "the-sick-the-dying-and-the-dead-10",
+          "title": "Célebutante",
+          "length": 231000
+        },
+        {
+          "id": "the-sick-the-dying-and-the-dead-11",
+          "title": "Mission to Mars",
+          "length": 323000
+        },
+        {
+          "id": "the-sick-the-dying-and-the-dead-12",
+          "title": "We’ll Be Back",
+          "length": 270000
+        }
+      ]
+    },
+    {
+      "id": "megadeth-2026",
+      "title": "Megadeth",
+      "year": 2026,
+      "mbid": "cd6f4a73-a18f-405e-8067-0f3bcdf6cac2",
+      "cover": "/img/albums/megadeth-2026.jpg",
+      "songs": [
+        {
+          "id": "megadeth-2026-01",
+          "title": "Tipping Point",
+          "length": 268826
+        },
+        {
+          "id": "megadeth-2026-02",
+          "title": "I Don’t Care",
+          "length": 189906
+        },
+        {
+          "id": "megadeth-2026-03",
+          "title": "Hey, God?!",
+          "length": 208520
+        },
+        {
+          "id": "megadeth-2026-04",
+          "title": "Let There Be Shred",
+          "length": 238266
+        },
+        {
+          "id": "megadeth-2026-05",
+          "title": "Puppet Parade",
+          "length": 280933
+        },
+        {
+          "id": "megadeth-2026-06",
+          "title": "Another Bad Day",
+          "length": 217413
+        },
+        {
+          "id": "megadeth-2026-07",
+          "title": "Made to Kill",
+          "length": 241306
+        },
+        {
+          "id": "megadeth-2026-08",
+          "title": "Obey the Call",
+          "length": 260173
+        },
+        {
+          "id": "megadeth-2026-09",
+          "title": "I Am War",
+          "length": 226160
+        },
+        {
+          "id": "megadeth-2026-10",
+          "title": "The Last Note",
+          "length": 330786
+        },
+        {
+          "id": "megadeth-2026-11",
+          "title": "Ride the Lightning",
+          "length": 371280
+        }
+      ]
+    }
+  ],
+  "setlist": [],
+  "records": [
+    {
+      "songId": "killing-is-my-business-01",
+      "score": 4,
+      "version": 4,
+      "confirmedScore": 4,
+      "status": "synced",
+      "error": "",
+      "updatedAt": 1795820172473
+    }
+  ]
+}

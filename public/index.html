@@ -8,11 +8,6 @@
   <link rel="stylesheet" href="/css/style.css">
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#c1000e">
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').then(function(r){ console.log('SW registrado', r.scope); }).catch(function(e){ console.error('SW error', e); });
-    }
-  </script>
 </head>
 <body>
 
@@ -28,6 +23,14 @@
   </header>
 
   <main>
+    <!-- Único control nuevo: estado local y reintento explícito de sincronización. -->
+    <div class="sync-panel" role="status" aria-live="polite">
+      <div>
+        <p id="sync-message">Cargando datos locales…</p>
+        <small id="sync-count">0 pendientes · 0 con error</small>
+      </div>
+      <button id="btn-sync" class="btn">Sincronizar / Reintentar</button>
+    </div>
     <section id="tab-discografia" class="tab-panel">
       <p class="intro">16 discos de estudio · 175 canciones · calificalas y arma tu setlist ideal</p>
       <div id="albums-grid" class="albums-grid">
@@ -64,6 +67,9 @@
 
   <div id="toast" class="toast" hidden></div>
 
+  <!-- Orden: persistencia → sincronización → interfaz (sin frameworks nuevos). -->
+  <script src="/js/db.js"></script>
+  <script src="/js/sync.js"></script>
   <script src="/js/app.js"></script>
   <script>
     if ('serviceWorker' in navigator) {

@@ -1,0 +1,154 @@
+{
+  "generatedAt": "2026-11-27T22:56:14.737Z",
+  "node": "v24.16.0",
+  "browser": "158.0.8127.37",
+  "testOrigin": "http://localhost:65329",
+  "temporaryDB": "C:\\Users\\cesar\\AppData\\Local\\Temp\\vault-offline-Ac5Yhx\\data\\db.json",
+  "originalDBUnchanged": true,
+  "originalDBSHA256": "dd2dd9ceaf55db7ff23b41b6142a32030cf4925803aad46bbf2f469715a01ed6",
+  "sourceSHA256": {
+    "server.js": "b73721738fa7c95b616f806c32349c5768423582d3b2916499c37e53b82f3234",
+    "public/js/app.js": "720cf1ee6c650643ba7aa2b8b880bbee679169a7c5d0a6aee5bd82388c35afd1",
+    "public/js/db.js": "4f80ad69e00995ae234e7054096d2ed72327c2429f94d13f0fed651bfa8c4a1f",
+    "public/js/sync.js": "c6294014ec6255c08cb7291565007b7109f8b0580c4d3a0547b949ba6e827c9e",
+    "public/sw.js": "8b0d7da554cbbb6cea10056c3c95a52061b22c50ad5d213d57abc58e55dc38fe"
+  },
+  "result": "PASS",
+  "evidence": [
+    {
+      "name": "01-create-offline",
+      "title": "CREATE offline: score 3 pendiente, todavía no existe en el servidor",
+      "capturedAt": "2026-11-27T22:56:08.622Z",
+      "local": [
+        {
+          "songId": "killing-is-my-business-01",
+          "score": 3,
+          "version": 1,
+          "confirmedScore": 0,
+          "status": "pending",
+          "error": "",
+          "updatedAt": 1795820168573
+        }
+      ],
+      "remoteRatings": {}
+    },
+    {
+      "name": "02-persistencia",
+      "title": "CREATE + UPDATE: score 5 conservado después de cerrar y reabrir Chrome",
+      "capturedAt": "2026-11-27T22:56:10.249Z",
+      "local": [
+        {
+          "songId": "killing-is-my-business-01",
+          "score": 5,
+          "version": 2,
+          "confirmedScore": 0,
+          "status": "pending",
+          "error": "",
+          "updatedAt": 1795820169012
+        }
+      ],
+      "remoteRatings": {}
+    },
+    {
+      "name": "03-create-synced",
+      "title": "CREATE confirmado: score 5 sincronizado con el backend",
+      "capturedAt": "2026-11-27T22:56:10.995Z",
+      "local": [
+        {
+          "songId": "killing-is-my-business-01",
+          "score": 5,
+          "version": 2,
+          "confirmedScore": 5,
+          "status": "synced",
+          "error": "",
+          "updatedAt": 1795820169012
+        }
+      ],
+      "remoteRatings": {
+        "killing-is-my-business-01": 5
+      }
+    },
+    {
+      "name": "04-update-offline",
+      "title": "UPDATE offline: mismo songId, score 2 pendiente; servidor conserva 5",
+      "capturedAt": "2026-11-27T22:56:11.481Z",
+      "local": [
+        {
+          "songId": "killing-is-my-business-01",
+          "score": 2,
+          "version": 3,
+          "confirmedScore": 5,
+          "status": "pending",
+          "error": "",
+          "updatedAt": 1795820171431
+        }
+      ],
+      "remoteRatings": {
+        "killing-is-my-business-01": 5
+      }
+    },
+    {
+      "name": "05-update-synced",
+      "title": "UPDATE confirmado: misma clave con score 2 en el servidor",
+      "capturedAt": "2026-11-27T22:56:12.069Z",
+      "local": [
+        {
+          "songId": "killing-is-my-business-01",
+          "score": 2,
+          "version": 3,
+          "confirmedScore": 2,
+          "status": "synced",
+          "error": "",
+          "updatedAt": 1795820171431
+        }
+      ],
+      "remoteRatings": {
+        "killing-is-my-business-01": 2
+      }
+    },
+    {
+      "name": "06-respuesta-perdida",
+      "title": "Respuesta perdida: cliente en error, pero el servidor ya guardó score 4",
+      "capturedAt": "2026-11-27T22:56:12.587Z",
+      "local": [
+        {
+          "songId": "killing-is-my-business-01",
+          "score": 4,
+          "version": 4,
+          "confirmedScore": 2,
+          "status": "error",
+          "error": "Failed to fetch",
+          "updatedAt": 1795820172473,
+          "operation": {
+            "id": "93b688c8-8994-40c6-8e2f-ffc2e30c2aed",
+            "version": 4,
+            "score": 4,
+            "type": "UPDATE"
+          }
+        }
+      ],
+      "remoteRatings": {
+        "killing-is-my-business-01": 4
+      }
+    },
+    {
+      "name": "07-reintento-sin-duplicados",
+      "title": "Reintento confirmado: un registro y tres recibos, sin copias adicionales",
+      "capturedAt": "2026-11-27T22:56:13.608Z",
+      "local": [
+        {
+          "songId": "killing-is-my-business-01",
+          "score": 4,
+          "version": 4,
+          "confirmedScore": 4,
+          "status": "synced",
+          "error": "",
+          "updatedAt": 1795820172473
+        }
+      ],
+      "remoteRatings": {
+        "killing-is-my-business-01": 4
+      }
+    }
+  ]
+}

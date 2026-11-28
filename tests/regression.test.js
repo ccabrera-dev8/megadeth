@@ -17,10 +17,13 @@ function serverHarness() {
     setlist: [],
   };
   let handler;
+  let temporary;
   const reads = [];
   const fakeFs = {
     readFileSync: () => JSON.stringify(db),
-    writeFileSync: (_, text) => { db = JSON.parse(text); },
+    // Simulamos también el rename atómico: write solo prepara el archivo.
+    writeFileSync: (_, text) => { temporary = JSON.parse(text); },
+    renameSync: () => { db = temporary; },
     readFile: (file, callback) => {
       reads.push(file);
       callback(new Error('Missing file'));
@@ -145,6 +148,23 @@ test('Static paths cannot escape into a directory sharing the public prefix', as
   assert.deepEqual(h.reads, [path.join(root, 'public', 'index.html')]);
 });
 
+test('WHATWG parsing preserves query handling, invalid URL errors and traversal protection', async () => {
+  const h = serverHarness();
+  for (const url of ['/api/albums?sort=year', 'http://localhost/api/albums?sort=year']) {
+    const request = h.start('GET', url);
+    await request.done;
+    assert.equal(request.res.status, 200);
+    assert.equal(JSON.parse(request.res.body).albums[0].id, 'album');
+  }
+  const invalid = h.start('GET', 'http://[invalid');
+  await invalid.done;
+  assert.equal(invalid.res.status, 400);
+  const traversal = h.start('GET', '/%2e%2e/public-private/secret.txt?download=1');
+  await traversal.done;
+  assert.equal(traversal.res.status, 403);
+  assert.equal(h.reads.length, 0);
+});
+
 function workerHarness() {
   const listeners = {};
   const puts = [];
@@ -170,7 +190,7 @@ function workerHarness() {
         },
       }),
       match: async () => cached,
-      keys: async () => ['megadeth-v1', 'megadeth-v2', 'megadeth-v3', 'other-app-cache'],
+      keys: async () => ['megadeth-v1', 'megadeth-v2', 'megadeth-v3', 'megadeth-v4', 'other-app-cache'],
       delete: async (name) => { deleted.push(name); },
     },
     fetch: (...args) => network(...args),
@@ -185,11 +205,11 @@ function workerHarness() {
       listeners.activate({ waitUntil: (p) => { done = p; } });
       await done;
     },
-    async fetch(url, method = 'GET') {
+    async fetch(url, method = 'GET', headers = {}) {
       const pending = [];
       let response;
       listeners.fetch({
-        request: { url, method },
+        request: { url, method, headers: new Headers(headers) },
         waitUntil: (p) => pending.push(p),
         respondWith: (p) => { response = p; },
       });
@@ -232,6 +252,25 @@ test('Worker ignores mutations and other origins; cleanup preserves unrelated ca
   assert.equal(await h.fetch('http://localhost/api/setlist', 'POST'), undefined);
   assert.equal(await h.fetch('http://localhost/index.html', 'POST'), undefined);
   assert.equal(await h.fetch('https://example.com/api/albums'), undefined);
+  assert.equal(await h.fetch('http://localhost/api/ratings', 'GET', { 'X-Vault-Network': '1' }), undefined);
   await h.activate();
-  assert.deepEqual(h.deleted, ['megadeth-v1', 'megadeth-v2']);
+  assert.deepEqual(h.deleted, ['megadeth-v1', 'megadeth-v2', 'megadeth-v3']);
+});
+
+test('Lost ACK retries do not duplicate or roll back later updates', async () => {
+  const h = serverHarness();
+  const first = { score: 3, operationId: 'ad715145-ccfe-489c-aebd-b8bc50bb1b4a' };
+  const second = { score: 5, operationId: 'ad715145-ccfe-489c-aebd-b8bc50bb1b4b' };
+  const send = (body) => h.start('PUT', '/api/ratings/one').finish(body);
+  assert.equal((await send(first)).status, 200); // Suponemos que este ACK se pierde.
+  assert.equal((await send(first)).status, 200);
+  assert.deepEqual(h.db.ratings, { one: 3 });
+  assert.equal((await send(second)).status, 200);
+  const retry = await send(first);
+  assert.equal(retry.status, 200);
+  assert.equal(JSON.parse(retry.body).operationId, first.operationId);
+  assert.deepEqual(h.db.ratings, { one: 5 }); // Reintento viejo no revierte UPDATE.
+  assert.equal(Object.keys(h.db.syncReceipts).length, 2);
+  assert.equal((await send({ ...first, score: 1 })).status, 409);
+  assert.equal((await send({ score: 4, operationId: '__proto__' })).status, 400);
 });

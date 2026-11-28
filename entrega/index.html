@@ -1,0 +1,84 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+  <title>Vic's Vault · Entregables y evidencias</title><style>
+  body{font:16px/1.55 Arial,sans-serif;background:#f2f4f8;color:#182438;max-width:1120px;margin:35px auto;padding:0 20px}
+  h1,h2{color:#850c20}a{color:#174e99}article{background:white;padding:24px;margin:24px 0;border-radius:9px;border:1px solid #d2d9e4}
+  img{width:100%;border:1px solid #ccd4df;margin-top:15px}code{overflow-wrap:anywhere}
+  .note{background:#fff3d8;padding:15px;border-left:4px solid #bd8625}
+  </style></head><body><h1>Vic's Vault · Entregables y evidencias</h1>
+  <p>Pruebas ejecutadas: 2026-11-27T22:56:14.737Z · v24.16.0 · Chrome 158.0.8127.37.</p>
+  <ul><li><a href="documento-tecnico.pdf">Documento técnico (5 páginas, PDF)</a> ·
+  <a href="documento-tecnico.html">Fuente editable HTML</a></li>
+  <li><a href="guia-demostracion.md">Guion, preguntas y lista de entrega</a></li>
+  <li><a href="guia-proyecto.pdf">Guía de estudio: carpetas y archivos</a> ·
+  <a href="guia-proyecto.html">Versión navegable</a></li>
+  <li><a href="pruebas-unitarias.txt">Salida real de pruebas unitarias</a> ·
+  <a href="prueba-navegador.txt">Salida real de integración</a></li>
+  <li><a href="evidencias/manifest.json">Procedencia, hashes y resultados</a></li></ul>
+  <p class="note">Revisa tus datos personales en el documento antes de entregar.
+  Estas evidencias se obtuvieron con una copia temporal del proyecto y persistencia real.
+  Los visores de datos muestran exportaciones directas: no se hacen pasar por DevTools.
+  La base original quedó intacta.</p>
+  <article><h2>CREATE offline: score 3 pendiente, todavía no existe en el servidor</h2>
+    <p>2026-11-27T22:56:08.622Z · origen <code>http://localhost:65329</code></p>
+    <p><a href="evidencias/01-create-offline-app.png">Captura de la aplicación</a> ·
+    <a href="evidencias/01-create-offline-datos.png">Captura de exportaciones reales</a> ·
+    <a href="evidencias/01-create-offline-inspeccion.html">Visor técnico</a><br>
+    <a href="evidencias/01-create-offline-indexeddb.json">IndexedDB exportado</a> ·
+    <a href="evidencias/01-create-offline-servidor.json">db.json del servidor</a></p>
+    <img loading="lazy" src="evidencias/01-create-offline-app.png" alt="Captura directa de la aplicación: CREATE offline: score 3 pendiente, todavía no existe en el servidor">
+    </article>
+<article><h2>CREATE + UPDATE: score 5 conservado después de cerrar y reabrir Chrome</h2>
+    <p>2026-11-27T22:56:10.249Z · origen <code>http://localhost:65329</code></p>
+    <p><a href="evidencias/02-persistencia-app.png">Captura de la aplicación</a> ·
+    <a href="evidencias/02-persistencia-datos.png">Captura de exportaciones reales</a> ·
+    <a href="evidencias/02-persistencia-inspeccion.html">Visor técnico</a><br>
+    <a href="evidencias/02-persistencia-indexeddb.json">IndexedDB exportado</a> ·
+    <a href="evidencias/02-persistencia-servidor.json">db.json del servidor</a></p>
+    <img loading="lazy" src="evidencias/02-persistencia-app.png" alt="Captura directa de la aplicación: CREATE + UPDATE: score 5 conservado después de cerrar y reabrir Chrome">
+    </article>
+<article><h2>CREATE confirmado: score 5 sincronizado con el backend</h2>
+    <p>2026-11-27T22:56:10.995Z · origen <code>http://localhost:65329</code></p>
+    <p><a href="evidencias/03-create-synced-app.png">Captura de la aplicación</a> ·
+    <a href="evidencias/03-create-synced-datos.png">Captura de exportaciones reales</a> ·
+    <a href="evidencias/03-create-synced-inspeccion.html">Visor técnico</a><br>
+    <a href="evidencias/03-create-synced-indexeddb.json">IndexedDB exportado</a> ·
+    <a href="evidencias/03-create-synced-servidor.json">db.json del servidor</a></p>
+    <img loading="lazy" src="evidencias/03-create-synced-app.png" alt="Captura directa de la aplicación: CREATE confirmado: score 5 sincronizado con el backend">
+    </article>
+<article><h2>UPDATE offline: mismo songId, score 2 pendiente; servidor conserva 5</h2>
+    <p>2026-11-27T22:56:11.481Z · origen <code>http://localhost:65329</code></p>
+    <p><a href="evidencias/04-update-offline-app.png">Captura de la aplicación</a> ·
+    <a href="evidencias/04-update-offline-datos.png">Captura de exportaciones reales</a> ·
+    <a href="evidencias/04-update-offline-inspeccion.html">Visor técnico</a><br>
+    <a href="evidencias/04-update-offline-indexeddb.json">IndexedDB exportado</a> ·
+    <a href="evidencias/04-update-offline-servidor.json">db.json del servidor</a></p>
+    <img loading="lazy" src="evidencias/04-update-offline-app.png" alt="Captura directa de la aplicación: UPDATE offline: mismo songId, score 2 pendiente; servidor conserva 5">
+    </article>
+<article><h2>UPDATE confirmado: misma clave con score 2 en el servidor</h2>
+    <p>2026-11-27T22:56:12.069Z · origen <code>http://localhost:65329</code></p>
+    <p><a href="evidencias/05-update-synced-app.png">Captura de la aplicación</a> ·
+    <a href="evidencias/05-update-synced-datos.png">Captura de exportaciones reales</a> ·
+    <a href="evidencias/05-update-synced-inspeccion.html">Visor técnico</a><br>
+    <a href="evidencias/05-update-synced-indexeddb.json">IndexedDB exportado</a> ·
+    <a href="evidencias/05-update-synced-servidor.json">db.json del servidor</a></p>
+    <img loading="lazy" src="evidencias/05-update-synced-app.png" alt="Captura directa de la aplicación: UPDATE confirmado: misma clave con score 2 en el servidor">
+    </article>
+<article><h2>Respuesta perdida: cliente en error, pero el servidor ya guardó score 4</h2>
+    <p>2026-11-27T22:56:12.587Z · origen <code>http://localhost:65329</code></p>
+    <p><a href="evidencias/06-respuesta-perdida-app.png">Captura de la aplicación</a> ·
+    <a href="evidencias/06-respuesta-perdida-datos.png">Captura de exportaciones reales</a> ·
+    <a href="evidencias/06-respuesta-perdida-inspeccion.html">Visor técnico</a><br>
+    <a href="evidencias/06-respuesta-perdida-indexeddb.json">IndexedDB exportado</a> ·
+    <a href="evidencias/06-respuesta-perdida-servidor.json">db.json del servidor</a></p>
+    <img loading="lazy" src="evidencias/06-respuesta-perdida-app.png" alt="Captura directa de la aplicación: Respuesta perdida: cliente en error, pero el servidor ya guardó score 4">
+    </article>
+<article><h2>Reintento confirmado: un registro y tres recibos, sin copias adicionales</h2>
+    <p>2026-11-27T22:56:13.608Z · origen <code>http://localhost:65329</code></p>
+    <p><a href="evidencias/07-reintento-sin-duplicados-app.png">Captura de la aplicación</a> ·
+    <a href="evidencias/07-reintento-sin-duplicados-datos.png">Captura de exportaciones reales</a> ·
+    <a href="evidencias/07-reintento-sin-duplicados-inspeccion.html">Visor técnico</a><br>
+    <a href="evidencias/07-reintento-sin-duplicados-indexeddb.json">IndexedDB exportado</a> ·
+    <a href="evidencias/07-reintento-sin-duplicados-servidor.json">db.json del servidor</a></p>
+    <img loading="lazy" src="evidencias/07-reintento-sin-duplicados-app.png" alt="Captura directa de la aplicación: Reintento confirmado: un registro y tres recibos, sin copias adicionales">
+    </article>
+  <p>Las capturas no sustituyen la demostración individual ni el video.</p></body></html>

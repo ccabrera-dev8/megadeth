@@ -3,7 +3,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const url = require('url');
+const { URL } = require('url');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -28,7 +28,11 @@ function loadDB() {
 }
 
 function saveDB(db) {
-  fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2));
+  // Datos y recibos de sincronización se publican juntos. El rename evita
+  // dejar db.json truncado si falla la escritura antes de completar el archivo.
+  const temporary = `${DB_PATH}.tmp`;
+  fs.writeFileSync(temporary, JSON.stringify(db, null, 2));
+  fs.renameSync(temporary, DB_PATH);
 }
 
 function sendJSON(res, status, data) {
@@ -74,7 +78,7 @@ function findSong(db, songId) {
   return null;
 }
 
-async function handleAPI(req, res, pathname, query) {
+async function handleAPI(req, res, pathname) {
   let db = loadDB();
 
   // GET /api/albums
@@ -102,11 +106,31 @@ async function handleAPI(req, res, pathname, query) {
     if (!Number.isInteger(score) || score < 0 || score > 5) {
       return sendJSON(res, 400, { error: 'El score debe ser un entero de 0 a 5' });
     }
+    // El ID pertenece al envío, no a la canción. Las llamadas antiguas sin ID
+    // siguen siendo compatibles; el nuevo cliente siempre manda un UUID.
+    const operationId = body.operationId;
+    if (operationId !== undefined &&
+        (typeof operationId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(operationId))) {
+      return sendJSON(res, 400, { error: 'operationId debe ser un UUID v4' });
+    }
     db = loadDB();
+    const receipt = operationId && db.syncReceipts?.[operationId];
+    if (receipt) {
+      if (receipt.songId !== songId || receipt.score !== score) {
+        return sendJSON(res, 409, { error: 'operationId ya fue usado con otros datos' });
+      }
+      // Si el primer ACK se perdió, respondemos sin repetir la escritura.
+      // Ni siquiera un reintento antiguo puede sobrescribir un UPDATE posterior.
+      return sendJSON(res, 200, { ok: true, operationId, songId, score, ratings: db.ratings });
+    }
     if (score === 0) delete db.ratings[songId];
     else db.ratings[songId] = score;
+    if (operationId) {
+      db.syncReceipts ||= {};
+      db.syncReceipts[operationId] = { songId, score };
+    }
     saveDB(db);
-    return sendJSON(res, 200, { ok: true, ratings: db.ratings });
+    return sendJSON(res, 200, { ok: true, operationId, songId, score, ratings: db.ratings });
   }
 
   // GET /api/setlist
@@ -217,15 +241,19 @@ function serveStatic(req, res, pathname) {
 
 const server = http.createServer(async (req, res) => {
   try {
-    const parsed = url.parse(req.url, true);
-    const pathname = parsed.pathname;
+    let pathname;
     try {
+      // Base fija: no confiamos en el encabezado Host para interpretar la ruta.
+      const parsed = new URL(req.url, 'http://localhost');
+      // WHATWG elimina segmentos "..". Conservamos la ruta original de las
+      // peticiones habituales para que serveStatic pueda rechazarlos con 403.
+      pathname = req.url.startsWith('/') ? req.url.split(/[?#]/, 1)[0] : parsed.pathname;
       decodeURIComponent(pathname);
     } catch {
       return sendJSON(res, 400, { error: 'URL inválida' });
     }
     if (pathname.startsWith('/api/')) {
-      await handleAPI(req, res, pathname, parsed.query);
+      await handleAPI(req, res, pathname);
     } else {
       serveStatic(req, res, pathname);
     }

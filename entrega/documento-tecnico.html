@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vic's Vault — Documento técnico</title>
+<style>
+  @page { size: A4; margin: 15mm 17mm 16mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 10.8pt/1.45 Arial, sans-serif; color: #182438; }
+  section { break-after: page; }
+  section:last-child { break-after: auto; }
+  /* La matriz de ocho pruebas se mantiene completa en la quinta página. */
+  section:last-child { font-size: 10.2pt; line-height: 1.35; }
+  section:last-child p { margin-bottom: 2.5mm; }
+  section:last-child table { font-size: 9.5pt; }
+  section:last-child td, section:last-child th { padding: 2mm; }
+  section:last-child th:first-child { width: 27%; }
+  h1 { font-size: 27pt; line-height: 1.12; margin: 8mm 0 5mm; color: #850c20; }
+  h2 { font-size: 18pt; margin: 0 0 5mm; color: #850c20; border-bottom: 2px solid #850c20; padding-bottom: 3mm; }
+  h3 { font-size: 12pt; margin: 5mm 0 2mm; }
+  p { margin: 0 0 3mm; }
+  ul, ol { margin: 2mm 0 4mm; padding-left: 6mm; }
+  li { margin-bottom: 1.5mm; }
+  table { border-collapse: collapse; width: 100%; margin: 4mm 0; font-size: 10pt; }
+  th, td { padding: 2.5mm; text-align: left; vertical-align: top; border: 1px solid #ccd4df; }
+  th { background: #eef1f6; }
+  code, pre { font-family: Consolas, monospace; font-size: 9.2pt; }
+  code { overflow-wrap: anywhere; }
+  pre { background: #f0f3f7; padding: 4mm; white-space: pre-wrap; line-height: 1.4; }
+  .eyebrow { font-size: 9pt; letter-spacing: 1.5px; color: #566276; text-transform: uppercase; margin-bottom: 4mm; }
+  .note { border-left: 3px solid #850c20; background: #f7f1f3; padding: 3mm 4mm; }
+  .meta { font-size: 10pt; color: #46536a; }
+  .diagram { text-align: center; font-weight: bold; background: #eef1f6; padding: 5mm; margin: 5mm 0; }
+  .source { font-size: 9pt; color: #536178; margin-top: 5mm; }
+  @media screen { body { max-width: 760px; margin: 30px auto; background: #fff; } section { margin-bottom: 55px; } }
+</style>
+</head>
+<body>
+<section>
+  <p class="eyebrow">Actividad integradora final · Documento técnico</p>
+  <h1>Sincronización offline-first<br>en Vic's Vault</h1>
+  <p class="meta"><strong>Estudiante:</strong> Cesar Augusto Cabrera Marcos<br>
+  <strong>Docente:</strong> Ing. Jose Luis Herrera Gallardo, MTI<br>
+  <strong>Proyecto:</strong> PWA de discografía, calificaciones y setlist de Megadeth</p>
+  <h3>1. Arquitectura y alcance</h3>
+  <p>El objetivo es crear y modificar calificaciones aunque el backend no esté
+  disponible, conservarlas al cerrar el navegador y enviarlas después al servidor.
+  La solución se integra al proyecto existente: no cambia su temática, catálogo,
+  frontend ni tecnología de persistencia remota.</p>
+  <div class="diagram">Interfaz → IndexedDB → Motor de sincronización<br>→ API HTTP de Node.js → data/db.json → Confirmación local</div>
+  <table>
+    <tr><th>Componente</th><th>Responsabilidad y ubicación</th></tr>
+    <tr><td>Interfaz JavaScript</td><td><code>public/js/app.js</code>: calaveras, vistas, estados y botón de reintento.</td></tr>
+    <tr><td>Persistencia local</td><td><code>public/js/db.js</code>: transacciones de IndexedDB y control de versiones locales.</td></tr>
+    <tr><td>Sincronización</td><td><code>public/js/sync.js</code>: peticiones, ACK, errores, reintentos y coordinación.</td></tr>
+    <tr><td>Backend y almacenamiento</td><td><code>server.js</code> y <code>data/db.json</code>: validación y persistencia real de calificaciones y recibos.</td></tr>
+    <tr><td>Service Worker</td><td><code>public/sw.js</code>: archivos de la aplicación para abrirla sin red; no reemplaza a IndexedDB.</td></tr>
+  </table>
+  <p><strong>CREATE</strong> significa asignar una calificación a una canción que
+  no la tenía; <strong>UPDATE</strong> cambia esa calificación conservando su
+  <code>songId</code>. El endpoint existente PUT realiza ambas operaciones
+  mediante upsert; el requisito describe cambios de datos, no obliga a usar POST.</p>
+  <p class="note">El setlist conserva sus modificaciones online y una copia local
+  de consulta. El alcance offline obligatorio se demuestra con calificaciones.
+  No se añadieron formularios para crear canciones.</p>
+  <p class="source">Base de requisitos: “Actividad Final — Sincronización Offline First”,
+  RF01–RF10 y ocho pruebas obligatorias. Entorno: Node.js 22+ y Chrome/Edge moderno.</p>
+</section>
+<section>
+  <p class="eyebrow">Vic's Vault · Persistencia</p>
+  <h2>2. IndexedDB y persistencia local</h2>
+  <p>La base <strong>VicsVaultDB</strong>, versión 1, utiliza la API nativa del
+  navegador. Los cambios del usuario se guardan primero localmente: no se espera
+  a que termine un fetch para actualizar el registro. La lectura inicial muestra
+  lo almacenado antes de intentar descargar información del servidor.</p>
+  <table>
+    <tr><th>Almacén</th><th>Claves y contenido</th></tr>
+    <tr><td><code>snapshots</code></td><td>Claves <code>albums</code> y <code>setlist</code>: catálogo y última copia del setlist.</td></tr>
+    <tr><td><code>ratings</code></td><td><code>keyPath: songId</code> e índice <code>status</code>. Una fila por canción calificada.</td></tr>
+  </table>
+  <pre>{
+  "songId": "killing-is-my-business-01",
+  "score": 5,
+  "version": 2,
+  "confirmedScore": 0,
+  "status": "pending",
+  "error": ""
+}</pre>
+  <p class="meta">Ejemplo ilustrativo del modelo; los valores efectivamente
+  obtenidos durante las pruebas están en los JSON de <code>evidencias/</code>.</p>
+  <h3>Identidad, estado y versión</h3>
+  <p><code>songId</code> es la clave estable local/remota. <code>score</code>
+  contiene el valor actual; <code>version</code> aumenta con cada edición;
+  <code>confirmedScore</code> conserva el último valor confirmado. Si comenzó
+  un envío, <code>operation</code> guarda su UUID, versión, tipo y score.</p>
+  <ul>
+    <li><strong>pending:</strong> edición local sin confirmación de esa versión.</li>
+    <li><strong>synced:</strong> versión confirmada por el backend o importada
+    desde una lectura real del servidor.</li>
+    <li><strong>error:</strong> envío fallido; el valor y su operación siguen
+    almacenados para reintentar.</li>
+  </ul>
+  <h3>Transacciones y protección de cambios</h3>
+  <p>La función <code>transaction()</code> resuelve únicamente en
+  <code>tx.oncomplete</code>. El éxito de un <code>put</code> aislado no basta:
+  una transacción puede abortar después. Ante fallo no se anuncia un guardado
+  satisfactorio. La fila y su información de envío se conservan juntas.</p>
+  <p><code>mergeRemote()</code> preserva registros pendientes o con error. Compara
+  además una fotografía inicial para impedir que un GET antiguo revierta una
+  edición realizada mientras se esperaba la respuesta. Cerrar o recargar no
+  elimina IndexedDB; borrar los datos del sitio sí puede perder pendientes.</p>
+  <p class="source">Código: <code>db.js</code>, funciones <code>open</code>,
+  <code>transaction</code>, <code>read</code>, <code>rate</code> y <code>mergeRemote</code>.
+  El almacenamiento se separa por origen: host y puerto deben mantenerse.</p>
+</section>
+<section>
+  <p class="eyebrow">Vic's Vault · Flujo de datos</p>
+  <h2>3. CREATE, UPDATE y confirmación</h2>
+  <h3>Creación y modificación sin conexión</h3>
+  <ol>
+    <li>El usuario pulsa una calavera. <code>VaultDB.rate()</code> lee la fila,
+    calcula el score y guarda el nuevo valor con estado <code>pending</code>.</li>
+    <li>Si no existía la calificación se crea la fila con su <code>songId</code>.
+    Si ya existía se modifica la misma clave, sin generar otra fila.</li>
+    <li>La interfaz relee IndexedDB después de confirmar la transacción y muestra
+    el valor y estado local.</li>
+    <li>El motor intenta sincronizar. Si el navegador indica ausencia de red,
+    conserva el pendiente sin darlo por enviado.</li>
+  </ol>
+  <p>Por ejemplo, asignar 3 y después 5 antes de iniciar el primer envío produce
+  una sola fila con score 5. Al sincronizar se guarda una sola calificación con
+  ese valor. Una operación que ya comenzó, en cambio, se conserva inmutable.</p>
+  <h3>Preparación y petición al backend</h3>
+  <p><code>prepare()</code> persiste primero la fotografía de la operación.
+  Genera un UUID v4 mediante <code>crypto.randomUUID()</code>, distinto de
+  <code>songId</code>. Los reintentos usan el mismo UUID y score de esa fotografía.</p>
+  <pre>PUT /api/ratings/:songId
+Content-Type: application/json
+X-Vault-Network: 1
+
+{ "score": 5, "operationId": "UUID-v4-del-envio" }</pre>
+  <p>El backend valida el entero de 0 a 5, la existencia de la canción y el UUID.
+  Guarda calificación y recibo de operación en el JSON real. Una petición correcta
+  devuelve <code>ok</code>, <code>songId</code>, <code>score</code> y
+  <code>operationId</code>; el cliente comprueba todos estos campos.</p>
+  <h3>Confirmación por versión, no por conectividad</h3>
+  <p><code>settle()</code> marca <code>synced</code> únicamente si la versión
+  confirmada coincide con la versión local actual. Si el usuario editó mientras
+  había una petición en vuelo, confirma el envío anterior, conserva el valor
+  reciente como <code>pending</code> y lo manda después con otro UUID.</p>
+  <p class="note">Un evento <code>online</code> o una respuesta de caché no son
+  ACK del servidor. El encabezado <code>X-Vault-Network</code> hace que el Service
+  Worker no intercepte estas lecturas; las escrituras tampoco usan caché.</p>
+  <p>Pulsar la misma calavera conserva la función anterior de quitar la
+  calificación: score 0 se guarda localmente y el PUT elimina la clave remota.
+  No requiere implementar un nuevo endpoint DELETE offline.</p>
+  <p class="source">Código: <code>app.js</code>, <code>rate</code>;
+  <code>db.js</code>, <code>prepare/settle</code>; <code>sync.js</code>,
+  <code>send/process</code>; <code>server.js</code>, ruta PUT de ratings.</p>
+</section>
+<section>
+  <p class="eyebrow">Vic's Vault · Confiabilidad</p>
+  <h2>4. Errores, reintentos y duplicados</h2>
+  <h3>Fallos de comunicación</h3>
+  <p>El envío usa <code>AbortController</code> con un timeout de 10 segundos.
+  Errores de red, HTTP no satisfactorio, JSON inválido o ACK inconsistente
+  conservan el registro y su operación con estado <code>error</code>. La interfaz
+  muestra el resultado, el contador de pendientes/errores y el botón de reintento.</p>
+  <p><code>navigator.onLine</code> es solo una pista: tener Internet no implica
+  que Node esté activo. Al detener localhost con red disponible el cliente
+  comprueba el fallo real del fetch, sin borrar las modificaciones.</p>
+  <h3>Reintentos y coordinación</h3>
+  <p>El motor intenta al abrir, recibir <code>online</code>, volver a la pestaña o
+  pulsar el botón. Programa hasta cinco reintentos con esperas de 2, 4, 8, 16 y
+  30 segundos. También revisa pendientes cada 30 segundos mientras no se agote
+  ese límite; un ciclo manual lo reinicia.</p>
+  <p>Una promesa <code>running</code> evita ciclos paralelos por pestaña.
+  Web Locks coordina las pestañas del mismo origen cuando está disponible.
+  El control de versión protege ediciones concurrentes con la confirmación
+  de una petición anterior.</p>
+  <h3>Respuesta perdida después del guardado</h3>
+  <ol>
+    <li>El servidor recibe UUID A, guarda el score y agrega
+    <code>syncReceipts[A] = { songId, score }</code>.</li>
+    <li>La respuesta se pierde. El cliente conserva A y muestra error; no sabe
+    todavía si el servidor procesó la petición.</li>
+    <li>Al reintentar con A y los mismos datos, el servidor reconoce el recibo y
+    confirma sin volver a escribir ni crear copias.</li>
+    <li>Si un UPDATE posterior ya cambió el score, reenviar A no lo revierte.
+    Reutilizar A con datos distintos devuelve HTTP 409.</li>
+  </ol>
+  <p><code>saveDB()</code> escribe primero <code>db.json.tmp</code> y lo renombra
+  a <code>db.json</code>. Datos y recibos se publican juntos; una escritura
+  incompleta no trunca directamente la base anterior. Los recibos sobreviven a
+  reinicios y no se deben eliminar mientras haya clientes que puedan reenviarlos.</p>
+  <p class="note">La idempotencia depende del backend persistente, no únicamente
+  de deshabilitar un botón. Un UUID identifica un envío repetible; la clave
+  <code>songId</code> garantiza una sola calificación por canción.</p>
+  <p class="source">Código: <code>sync.js</code>, control de ciclos y reintentos;
+  <code>server.js</code>, <code>syncReceipts</code> y <code>saveDB()</code>.</p>
+</section>
+<section>
+  <p class="eyebrow">Vic's Vault · Validación</p>
+  <h2>5. Pruebas, evidencias y límites</h2>
+  <p>Se ejecutan pruebas unitarias con Node y una integración con Chrome e
+  IndexedDB reales. Esta última copia el proyecto a un directorio temporal:
+  usa el mismo backend y su archivo JSON, no una simulación de persistencia.
+  Apaga y reinicia Node; comprueba que la base original no cambió.</p>
+  <table>
+    <tr><th>Prueba obligatoria</th><th>Resultado verificable / evidencia</th></tr>
+    <tr><td>1. Persistencia</td><td>Score 5 permanece después de recargar y cerrar/reabrir Chrome. Fase 02.</td></tr>
+    <tr><td>2. CREATE offline</td><td>Score 3 visible y pending; servidor sin calificación. Fase 01.</td></tr>
+    <tr><td>3. Sincronizar CREATE</td><td>Score 5 synced y persistido en db.json. Fase 03.</td></tr>
+    <tr><td>4. UPDATE offline</td><td>Mismo songId, score 2 pending; remoto conserva 5. Fase 04.</td></tr>
+    <tr><td>5. Sincronizar UPDATE</td><td>Misma clave remota con score 2. Fase 05.</td></tr>
+    <tr><td>6. CREATE + UPDATE</td><td>Edición de 3 a 5 antes del envío; una sola fila. Fases 01–03.</td></tr>
+    <tr><td>7. Falla y reintento</td><td>Respuesta perdida: error local y score 4 ya guardado; luego synced. Fases 06–07.</td></tr>
+    <tr><td>8. Sin duplicados</td><td>Reenvío con mismo UUID y sincronizaciones repetidas: una calificación. Fase 07.</td></tr>
+  </table>
+  <p>La ejecución y su procedencia se registran en
+  <code>evidencias/manifest.json</code>: fecha, versiones, hashes de código,
+  resultado y origen de prueba. Cada fase incluye captura directa de la app,
+  exportación de IndexedDB y copia del archivo remoto. El visor técnico de
+  exportaciones se identifica como tal; no se presenta como DevTools.</p>
+  <h3>Reproducción</h3>
+  <pre>node server.js          # Aplicación: http://localhost:3000
+npm ci                 # Dependencias solo de desarrollo
+npm test               # Pruebas unitarias/regresión
+node scripts/preparar-entrega.cjs  # Evidencias y PDF</pre>
+  <p>La prueba de integración requiere Chrome instalado. La primera visita debe
+  ser online para descargar el catálogo y activar el Service Worker. Mantener
+  host y puerto permite reutilizar la misma base local.</p>
+  <h3>Alcance y responsabilidad de la entrega</h3>
+  <p>Es una solución educativa de un usuario y una instancia Node, con JSON como
+  almacenamiento remoto. No implementa conflictos avanzados entre dispositivos,
+  limpieza de recibos ni Background Sync con la app cerrada. Sin Web Locks no se
+  garantiza el orden entre pestañas; los UUID siguen evitando duplicados.</p>
+  <p>El setlist original continúa operativo. Las evidencias automatizadas no
+  sustituyen el video individual de 5–8 minutos ni la demostración personal.
+  El estudiante debe revisar el documento, completar su nombre y poder explicar
+  el código y ejecutar las ocho pruebas ante el docente.</p>
+</section>
+</body>
+</html>

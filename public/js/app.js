@@ -1,10 +1,7 @@
 'use strict';
 
-/* PWA: registra tu service worker aquí cuando quieras
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js');
-}
-*/
+// IndexedDB y sincronización se cargan antes de este archivo en index.html.
+// El Service Worker únicamente conserva los archivos para abrir la aplicación.
 
 const SKULL_SVG =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.5c-4.8 0-8.2 3.3-8.2 7.9 0 2.5 1.1 4.6 2.9 5.9v3.4c0 .9.7 1.6 1.6 1.6h.8v-2h1.3v2h2.4v-2h1.3v2h.8c.9 0 1.6-.7 1.6-1.6v-3.4c1.8-1.3 2.9-3.4 2.9-5.9 0-4.6-3.4-7.9-8.2-7.9zM8.9 8.4a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zm6.2 0a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zM12 13.4l1.6 2.8h-3.2z"/></svg>';
@@ -15,6 +12,7 @@ const state = {
   ratings: {},
   setlist: [],
   currentAlbum: null,
+  ratingRecords: new Map(),
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -22,8 +20,12 @@ const $ = (sel) => document.querySelector(sel);
 /* ---------- API ---------- */
 async function api(path, opts = {}) {
   const res = await fetch(path, {
-    headers: { 'Content-Type': 'application/json' },
     ...opts,
+    // Este encabezado evita recibir una copia vieja del Service Worker.
+    // La alternativa offline se lee explícitamente desde IndexedDB.
+    headers: { ...opts.headers, 'Content-Type': 'application/json', 'X-Vault-Network': '1' },
+    cache: 'no-store',
+    signal: opts.signal || AbortSignal.timeout(10000),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
@@ -66,22 +68,59 @@ function coverImg(album, cls) {
 
 /* ---------- Carga inicial ---------- */
 async function loadAll() {
-  const [a, r, s] = await Promise.all([
-    api('/api/albums'),
-    api('/api/ratings'),
-    api('/api/setlist'),
-  ]);
-  state.albums = a.albums;
-  state.ratings = r.ratings;
-  state.setlist = s.setlist.map((it) => it.songId);
+  // Mostrar lo guardado no depende de que el backend responda.
+  await refreshLocal();
+  try {
+    // Esta fotografía permite detectar ediciones hechas mientras llegan los GET.
+    const baseline = await VaultDB.read();
+    const [a, r, s] = await Promise.all([
+      api('/api/albums'),
+      api('/api/ratings'),
+      api('/api/setlist'),
+    ]);
+    await VaultDB.mergeRemote(a.albums, r.ratings, s.setlist.map((it) => it.songId), baseline);
+    await refreshLocal();
+  } catch (error) {
+    if (!state.albums.length) {
+      throw new Error('Abre la app una vez con el servidor activo para guardar el catálogo. ' + error.message);
+    }
+    toast('Servidor no disponible. Puedes calificar offline; el setlist solo se modifica con conexión.');
+  }
+}
+
+// Después de cada transacción leemos el estado confirmado en IndexedDB.
+async function refreshLocal() {
+  const local = await VaultDB.read();
+  const changedAlbums = JSON.stringify(state.albums) !== JSON.stringify(local.albums);
+  state.albums = local.albums;
+  state.setlist = local.setlist;
+  state.ratingRecords = new Map(local.records.map((record) => [record.songId, record]));
+  state.ratings = Object.fromEntries(local.records.map((record) => [record.songId, record.score]));
   state.songs.clear();
   for (const album of state.albums) {
     for (const song of album.songs) {
       state.songs.set(song.id, { song, album });
     }
   }
-  renderAlbums();
+  if (changedAlbums) renderAlbums();
   renderSetlist();
+  renderTracks();
+  renderSync();
+}
+
+// Indicadores de la tarea: cada fila y el resumen usan los estados persistidos.
+function renderSync() {
+  const records = [...state.ratingRecords.values()];
+  const pending = records.filter((record) => record.status === 'pending').length;
+  const errors = records.filter((record) => record.status === 'error').length;
+  $('#sync-count').textContent = `${pending} pendientes · ${errors} con error`;
+}
+
+function ratingStatus(songId) {
+  const record = state.ratingRecords.get(songId);
+  if (!record) return '';
+  const label = { pending: 'Pendiente', synced: 'Sincronizado', error: 'Error: reintentar' }[record.status];
+  return `<small class="sync-status sync-${esc(record.status)}" title="${esc(record.error || label)}">${label}</small>`;
 }
 
 /* ---------- Discografía ---------- */
@@ -134,7 +173,7 @@ function renderTracks() {
       return `
       <li class="track">
         <span class="track-num">${i + 1}</span>
-        <span class="track-title">${esc(song.title)}</span>
+        <span class="track-title">${esc(song.title)}${ratingStatus(song.id)}</span>
         <span class="track-dur">${fmtTime(song.length)}</span>
         <span class="rating">${skulls}</span>
         <button class="btn btn-add ${inList ? 'in-list' : ''}" data-add="${esc(song.id)}"
@@ -146,33 +185,38 @@ function renderTracks() {
 
 /* ---------- Ratings ---------- */
 async function rate(songId, score) {
-  const current = state.ratings[songId] || 0;
-  const value = current === score ? 0 : score;
   try {
-    const res = await api(`/api/ratings/${encodeURIComponent(songId)}`, {
-      method: 'PUT',
-      body: JSON.stringify({ score: value }),
-    });
-    state.ratings = res.ratings;
-    renderTracks();
+    // El clic queda confirmado localmente ANTES de intentar cualquier fetch.
+    // El 0 conserva la acción existente de quitar calificación y se reenvía
+    // por el mismo PUT; no inventamos un endpoint DELETE.
+    await VaultDB.rate(songId, score);
+    await refreshLocal();
+    VaultSync.sync(true);
   } catch (e) {
     toast(e.message);
   }
 }
 
 /* ---------- Setlist ---------- */
+async function applySetlist(ids) {
+  // Guardar antes de releer evita que una notificación de sincronización
+  // reponga accidentalmente en pantalla una copia anterior del setlist.
+  await VaultDB.saveSetlist(ids);
+  await refreshLocal();
+}
+
 async function toggleSetlist(songId) {
   try {
     if (state.setlist.includes(songId)) {
       const res = await api(`/api/setlist/${encodeURIComponent(songId)}`, { method: 'DELETE' });
-      state.setlist = res.setlist;
+      await applySetlist(res.setlist);
       toast('Canción quitada del setlist');
     } else {
       const res = await api('/api/setlist', {
         method: 'POST',
         body: JSON.stringify({ songId }),
       });
-      state.setlist = res.setlist;
+      await applySetlist(res.setlist);
       toast('Canción agregada al setlist');
     }
     renderTracks();
@@ -189,7 +233,7 @@ async function moveSetlist(index, delta) {
   [order[index], order[target]] = [order[target], order[index]];
   try {
     const res = await api('/api/setlist', { method: 'PUT', body: JSON.stringify({ order }) });
-    state.setlist = res.setlist;
+    await applySetlist(res.setlist);
     renderSetlist();
   } catch (e) {
     toast(e.message);
@@ -199,7 +243,7 @@ async function moveSetlist(index, delta) {
 async function removeFromSetlist(songId) {
   try {
     const res = await api(`/api/setlist/${encodeURIComponent(songId)}`, { method: 'DELETE' });
-    state.setlist = res.setlist;
+    await applySetlist(res.setlist);
     renderSetlist();
     if (state.currentAlbum) renderTracks();
   } catch (e) {
@@ -210,7 +254,7 @@ async function removeFromSetlist(songId) {
 async function clearSetlist() {
   try {
     const res = await api('/api/setlist', { method: 'PUT', body: JSON.stringify({ clear: true }) });
-    state.setlist = res.setlist;
+    await applySetlist(res.setlist);
     renderSetlist();
     if (state.currentAlbum) renderTracks();
     toast('Setlist vaciado');
@@ -289,7 +333,15 @@ $('#album-modal').addEventListener('click', (e) => {
 });
 $('#btn-clear').addEventListener('click', clearSetlist);
 
+// El motor no manipula el DOM: comunica progreso y la vista vuelve a leer IDB.
+window.addEventListener('vault-sync', (event) => {
+  $('#sync-message').textContent = event.detail.message;
+  $('#btn-sync').disabled = event.detail.running;
+  refreshLocal().catch((error) => toast(error.message));
+});
+$('#btn-sync').addEventListener('click', () => VaultSync.sync(true));
+
 /* ---------- Arranque ---------- */
 loadAll().catch((e) => {
   $('#albums-grid').innerHTML = `<p class="cargando">No se pudo cargar la discografía: ${esc(e.message)}</p>`;
-});
+}).finally(() => VaultSync.start());

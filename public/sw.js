@@ -1,6 +1,7 @@
-const NOMBRE_CACHE = "megadeth-v3";
+// Subir versión hace que las instalaciones existentes reciban los nuevos scripts.
+const NOMBRE_CACHE = "megadeth-v4";
 
-console.log("Service Worker Cargado - Version 3");
+console.log("Service Worker Cargado - Version 4");
 
 self.addEventListener("install", function (evento) {
     console.log("Evento install del Service Worker");
@@ -12,13 +13,15 @@ self.addEventListener("install", function (evento) {
                 "/index.html",
                 "/css/style.css",
                 "/js/app.js",
+                "/js/db.js",
+                "/js/sync.js",
                 "/manifest.webmanifest",
                 "/img/icons/icon-192.png",
-                "/img/icons/icon-512.png",
-                "/api/albums",
-                "/api/ratings",
-                "/api/setlist"
-            ]);
+                "/img/icons/icon-512.png"
+            ].map(function (ruta) {
+                // No reutilizar scripts antiguos de la caché HTTP al actualizar.
+                return new Request(ruta, { cache: "reload" });
+            }));
         })
         .then(function () {
             return self.skipWaiting();
@@ -48,6 +51,9 @@ self.addEventListener("activate", function (evento) {
 self.addEventListener("fetch", function (evento) {
     var requestURL = new URL(evento.request.url);
     if (evento.request.method !== "GET" || requestURL.origin !== self.location.origin) return;
+    // Las lecturas de la app verifican red real. Sus datos offline viven en IDB,
+    // no en una respuesta HTTP antigua que podría pisar modificaciones locales.
+    if (evento.request.headers?.get("X-Vault-Network") === "1") return;
     var esAPI = requestURL.pathname.indexOf("/api/") === 0;
 
     function guardarRespuesta(respuesta) {

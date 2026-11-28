@@ -1,0 +1,6 @@
+# Solo herramientas de prueba; la aplicación no necesita dependencias npm.
+node_modules/
+# Archivo transitorio del guardado atómico del backend.
+data/db.json.tmp
+
+
