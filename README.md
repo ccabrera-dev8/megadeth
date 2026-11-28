@@ -413,6 +413,10 @@ temporal para inspección. Las pruebas no sustituyen las evidencias, el video de
 
 ## 9. Material de entrega y evidencias reproducibles
 
+**Repositorio:** https://github.com/ccabrera-dev8/megadeth
+
+**Video de demostración:** https://drive.google.com/drive/folders/1g8-0BHQ8_tMMHows_cp8poqVilHDZlIG?usp=sharing
+
 Abre **[entrega/index.html](entrega/index.html)** en el navegador para recorrer
 las capturas y los archivos que las respaldan.
 

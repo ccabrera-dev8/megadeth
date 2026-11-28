@@ -57,6 +57,8 @@ async function main() {
   <p>Pruebas ejecutadas: ${escape(manifest.generatedAt)} · ${escape(manifest.node)} · Chrome ${escape(manifest.browser)}.</p>
   <ul><li><a href="documento-tecnico.pdf">Documento técnico (5 páginas, PDF)</a> ·
   <a href="documento-tecnico.html">Fuente editable HTML</a></li>
+  <li>Video de demostración:
+  <a href="https://drive.google.com/drive/folders/1g8-0BHQ8_tMMHows_cp8poqVilHDZlIG?usp=sharing">Google Drive</a></li>
   <li><a href="guia-demostracion.md">Guion, preguntas y lista de entrega</a></li>
   <li><a href="guia-proyecto.pdf">Guía de estudio: carpetas y archivos</a> ·
   <a href="guia-proyecto.html">Versión navegable</a></li>

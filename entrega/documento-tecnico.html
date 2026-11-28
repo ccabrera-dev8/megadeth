@@ -32,6 +32,13 @@
   .meta { font-size: 10pt; color: #46536a; }
   .diagram { text-align: center; font-weight: bold; background: #eef1f6; padding: 5mm; margin: 5mm 0; }
   .source { font-size: 9pt; color: #536178; margin-top: 5mm; }
+  a { color: #174c97; overflow-wrap: anywhere; }
+  .delivery-links { font-size: 9pt; line-height: 1.3; margin: 3mm 0; }
+  section:first-child { font-size: 10.2pt; line-height: 1.35; }
+  section:first-child h1 { font-size: 25pt; margin-top: 5mm; }
+  section:first-child table { font-size: 9.4pt; }
+  section:first-child th, section:first-child td { padding: 1.8mm; }
+  section:first-child .diagram { padding: 3mm; margin: 3mm 0; }
   @media screen { body { max-width: 760px; margin: 30px auto; background: #fff; } section { margin-bottom: 55px; } }
 </style>
 </head>
@@ -42,6 +49,10 @@
   <p class="meta"><strong>Estudiante:</strong> Cesar Augusto Cabrera Marcos<br>
   <strong>Docente:</strong> Ing. Jose Luis Herrera Gallardo, MTI<br>
   <strong>Proyecto:</strong> PWA de discografía, calificaciones y setlist de Megadeth</p>
+  <p class="delivery-links"><strong>Repositorio:</strong>
+  <a href="https://github.com/ccabrera-dev8/megadeth">https://github.com/ccabrera-dev8/megadeth</a><br>
+  <strong>Video de demostración:</strong>
+  <a href="https://drive.google.com/drive/folders/1g8-0BHQ8_tMMHows_cp8poqVilHDZlIG?usp=sharing">https://drive.google.com/drive/folders/1g8-0BHQ8_tMMHows_cp8poqVilHDZlIG?usp=sharing</a></p>
   <h3>1. Arquitectura y alcance</h3>
   <p>El objetivo es crear y modificar calificaciones aunque el backend no esté
   disponible, conservarlas al cerrar el navegador y enviarlas después al servidor.
@@ -49,12 +60,14 @@
   frontend ni tecnología de persistencia remota.</p>
   <div class="diagram">Interfaz → IndexedDB → Motor de sincronización<br>→ API HTTP de Node.js → data/db.json → Confirmación local</div>
   <table>
-    <tr><th>Componente</th><th>Responsabilidad y ubicación</th></tr>
-    <tr><td>Interfaz JavaScript</td><td><code>public/js/app.js</code>: calaveras, vistas, estados y botón de reintento.</td></tr>
-    <tr><td>Persistencia local</td><td><code>public/js/db.js</code>: transacciones de IndexedDB y control de versiones locales.</td></tr>
-    <tr><td>Sincronización</td><td><code>public/js/sync.js</code>: peticiones, ACK, errores, reintentos y coordinación.</td></tr>
-    <tr><td>Backend y almacenamiento</td><td><code>server.js</code> y <code>data/db.json</code>: validación y persistencia real de calificaciones y recibos.</td></tr>
-    <tr><td>Service Worker</td><td><code>public/sw.js</code>: archivos de la aplicación para abrirla sin red; no reemplaza a IndexedDB.</td></tr>
+    <tr><th>Contenido del repositorio</th><th>Ubicación y función</th></tr>
+    <tr><td>Frontend</td><td><a href="https://github.com/ccabrera-dev8/megadeth/tree/MEGADETH/public"><code>public/</code></a>: HTML, CSS, imágenes e interfaz; <code>js/app.js</code> conecta calaveras, vistas y estados.</td></tr>
+    <tr><td>Persistencia local</td><td><a href="https://github.com/ccabrera-dev8/megadeth/blob/MEGADETH/public/js/db.js"><code>public/js/db.js</code></a>: IndexedDB, transacciones y versiones locales.</td></tr>
+    <tr><td>Sincronización</td><td><a href="https://github.com/ccabrera-dev8/megadeth/blob/MEGADETH/public/js/sync.js"><code>public/js/sync.js</code></a>: envíos, ACK, errores y reintentos.</td></tr>
+    <tr><td>Backend y datos</td><td><a href="https://github.com/ccabrera-dev8/megadeth/blob/MEGADETH/server.js"><code>server.js</code></a> y <a href="https://github.com/ccabrera-dev8/megadeth/blob/MEGADETH/data/db.json"><code>data/db.json</code></a>: API y persistencia real.</td></tr>
+    <tr><td>PWA y archivos offline</td><td><code>public/sw.js</code> conserva archivos; <code>public/manifest.webmanifest</code> define la instalación.</td></tr>
+    <tr><td>Instrucciones y pruebas</td><td><a href="https://github.com/ccabrera-dev8/megadeth/blob/MEGADETH/README.md"><code>README.md</code></a>: ejecución; <a href="https://github.com/ccabrera-dev8/megadeth/tree/MEGADETH/tests"><code>tests/</code></a>: validación automatizada.</td></tr>
+    <tr><td>Documentos y evidencias</td><td><a href="https://github.com/ccabrera-dev8/megadeth/tree/MEGADETH/entrega"><code>entrega/</code></a>: informe PDF, guía de estudio y demostración; <a href="https://github.com/ccabrera-dev8/megadeth/tree/MEGADETH/entrega/evidencias"><code>entrega/evidencias/</code></a>: capturas y JSON de respaldo.</td></tr>
   </table>
   <p><strong>CREATE</strong> significa asignar una calificación a una canción que
   no la tenía; <strong>UPDATE</strong> cambia esa calificación conservando su
@@ -236,9 +249,8 @@ node scripts/preparar-entrega.cjs  # Evidencias y PDF</pre>
   limpieza de recibos ni Background Sync con la app cerrada. Sin Web Locks no se
   garantiza el orden entre pestañas; los UUID siguen evitando duplicados.</p>
   <p>El setlist original continúa operativo. Las evidencias automatizadas no
-  sustituyen el video individual de 5–8 minutos ni la demostración personal.
-  El estudiante debe revisar el documento, completar su nombre y poder explicar
-  el código y ejecutar las ocho pruebas ante el docente.</p>
+  sustituyen la demostración personal. El estudiante debe poder explicar el código
+  y ejecutar las ocho pruebas ante el docente.</p>
 </section>
 </body>
 </html>
