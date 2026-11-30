@@ -7,9 +7,7 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const { pathToFileURL } = require('node:url');
 const { spawnSync } = require('node:child_process');
-const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 
 const root = path.join(__dirname, '..');
@@ -35,9 +33,9 @@ async function main() {
   const tests = fs.readdirSync(path.join(root, 'tests'))
     .filter((file) => file.endsWith('.test.js'))
     .map((file) => path.join('tests', file));
-  // --pdf-only permite completar el nombre y reimprimir sin repetir las pruebas.
+  // --gallery-only regenera la galería sin repetir las pruebas.
   // Requiere una ejecución completa anterior con manifest y evidencias válidos.
-  if (!process.argv.includes('--pdf-only')) {
+  if (!process.argv.includes('--gallery-only')) {
     run(['--test', ...tests], 'pruebas-unitarias.txt');
     run(['tests/browser.cjs'], 'prueba-navegador.txt', { VAULT_EVIDENCE_DIR: evidenceDir });
   }
@@ -55,8 +53,8 @@ async function main() {
   .note{background:#fff3d8;padding:15px;border-left:4px solid #bd8625}
   </style></head><body><h1>Vic's Vault · Entregables y evidencias</h1>
   <p>Pruebas ejecutadas: ${escape(manifest.generatedAt)} · ${escape(manifest.node)} · Chrome ${escape(manifest.browser)}.</p>
-  <ul><li><a href="documento-tecnico.pdf">Documento técnico (5 páginas, PDF)</a> ·
-  <a href="documento-tecnico.html">Fuente editable HTML</a></li>
+  <ul><li><a href="documento-tecnico.pdf">Documento técnico (PDF)</a> ·
+  <a href="documento-tecnico.docx">Versión Word</a></li>
   <li>Video de demostración:
   <a href="https://drive.google.com/drive/folders/1g8-0BHQ8_tMMHows_cp8poqVilHDZlIG?usp=sharing">Google Drive</a></li>
   <li><a href="pruebas-unitarias.txt">Salida real de pruebas unitarias</a> ·
@@ -84,30 +82,8 @@ async function main() {
     <img loading="lazy" src="evidencias/devtools-02-synced.png" alt="DevTools mostrando la calificación sincronizada en IndexedDB"></article>` : ''}
   </body></html>`;
   fs.writeFileSync(path.join(output, 'index.html'), gallery);
-
-  const browser = await chromium.launch(process.env.VAULT_BROWSER_PATH
-    ? { executablePath: process.env.VAULT_BROWSER_PATH }
-    : { channel: 'chrome' });
-  try {
-    const page = await browser.newPage({ viewport: { width: 900, height: 1200 } });
-    await page.goto(pathToFileURL(path.join(output, 'documento-tecnico.html')).href);
-    await page.emulateMedia({ media: 'print' });
-    const pdf = await page.pdf({
-      path: path.join(output, 'documento-tecnico.pdf'),
-      preferCSSPageSize: true,
-      printBackground: true,
-      displayHeaderFooter: true,
-      headerTemplate: '<span></span>',
-      footerTemplate: '<div style="font:9px Arial;width:100%;text-align:center;color:#596579">Vic’s Vault · Documento técnico · <span class="pageNumber"></span> / <span class="totalPages"></span></div>',
-    });
-    // Chrome escribe los nodos /Page sin comprimir: contamos páginas reales,
-    // no solo el número de secciones de HTML.
-    const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length;
-    assert.equal(pages, 5, `El documento debe tener 5 páginas y produjo ${pages}`);
-    console.log(`PDF verificado: ${pages} páginas. Entrega: ${output}`);
-  } finally {
-    await browser.close();
-  }
+  // El documento técnico se edita en Word (documento-tecnico.docx) y su PDF se exporta desde Word.
+  console.log(`Evidencias y galería actualizadas. Entrega: ${output}`);
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; });

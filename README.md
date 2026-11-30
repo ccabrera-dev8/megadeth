@@ -407,9 +407,10 @@ temporal para inspección.
 Abre **[entrega/index.html](entrega/index.html)** en el navegador para recorrer
 las capturas y los archivos que las respaldan.
 
-- [Documento técnico PDF](entrega/documento-tecnico.pdf): cinco páginas.
-- [Fuente HTML editable](entrega/documento-tecnico.html): regenerar el PDF
-  después de cualquier cambio.
+- [Documento técnico PDF](entrega/documento-tecnico.pdf): portada institucional
+  y cinco páginas de contenido.
+- [Documento técnico Word](entrega/documento-tecnico.docx): versión editable; el
+  PDF se exporta desde Word después de cualquier cambio.
 - `entrega/evidencias/`: siete fases con captura directa de la app, visor de
   exportaciones reales, IndexedDB exportado y `db.json` de la copia temporal.
 - `entrega/pruebas-unitarias.txt` y `entrega/prueba-navegador.txt`: salida real
@@ -423,13 +424,13 @@ Para regenerar TODO (requiere `npm ci` y Chrome):
 node scripts/preparar-entrega.cjs
 ```
 
-Para regenerar solo el PDF sin repetir las pruebas:
+Para regenerar solo la galería sin repetir las pruebas:
 
 ```powershell
-node scripts/preparar-entrega.cjs --pdf-only
+node scripts/preparar-entrega.cjs --gallery-only
 ```
 
-El generador comprueba que el PDF tenga cinco páginas. Los `*-datos.png` son
+Los `*-datos.png` son
 visores técnicos de exportaciones directas, **no el panel DevTools**. Las capturas
 del panel real de Chrome DevTools (Application → IndexedDB → `ratings`) están en
 `entrega/evidencias/devtools-01-pending.png` y `devtools-02-synced.png`, junto con
