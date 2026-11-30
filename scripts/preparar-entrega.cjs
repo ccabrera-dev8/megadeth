@@ -59,14 +59,10 @@ async function main() {
   <a href="documento-tecnico.html">Fuente editable HTML</a></li>
   <li>Video de demostración:
   <a href="https://drive.google.com/drive/folders/1g8-0BHQ8_tMMHows_cp8poqVilHDZlIG?usp=sharing">Google Drive</a></li>
-  <li><a href="guia-demostracion.md">Guion, preguntas y lista de entrega</a></li>
-  <li><a href="guia-proyecto.pdf">Guía de estudio: carpetas y archivos</a> ·
-  <a href="guia-proyecto.html">Versión navegable</a></li>
   <li><a href="pruebas-unitarias.txt">Salida real de pruebas unitarias</a> ·
   <a href="prueba-navegador.txt">Salida real de integración</a></li>
   <li><a href="evidencias/manifest.json">Procedencia, hashes y resultados</a></li></ul>
-  <p class="note">Revisa tus datos personales en el documento antes de entregar.
-  Estas evidencias se obtuvieron con una copia temporal del proyecto y persistencia real.
+  <p class="note">Estas evidencias se obtuvieron con una copia temporal del proyecto y persistencia real.
   Los visores de datos muestran exportaciones directas: no se hacen pasar por DevTools.
   La base original quedó intacta.</p>
   ${manifest.evidence.map((item) => `<article><h2>${escape(item.title)}</h2>
@@ -78,7 +74,7 @@ async function main() {
     <a href="evidencias/${item.name}-servidor.json">db.json del servidor</a></p>
     <img loading="lazy" src="evidencias/${item.name}-app.png" alt="Captura directa de la aplicación: ${escape(item.title)}">
     </article>`).join('\n')}
-  <p>Las capturas no sustituyen la demostración individual ni el video.</p></body></html>`;
+  </body></html>`;
   fs.writeFileSync(path.join(output, 'index.html'), gallery);
 
   const browser = await chromium.launch(process.env.VAULT_BROWSER_PATH
@@ -100,17 +96,6 @@ async function main() {
     // no solo el número de secciones de HTML.
     const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length;
     assert.equal(pages, 5, `El documento debe tener 5 páginas y produjo ${pages}`);
-
-    // Vistas de revisión fuera del repositorio: no saturan los entregables.
-    const review = path.join(process.env.LOCALAPPDATA || output, 'Temp', 'opencode', 'vault-report-review');
-    fs.mkdirSync(review, { recursive: true });
-    for (let i = 0; i < 5; i++) {
-      await page.locator('section').nth(i).screenshot({ path: path.join(review, `pagina-${i + 1}.png`) });
-    }
-    fs.writeFileSync(path.join(output, 'validacion-documento.json'), JSON.stringify({
-      generatedAt: new Date().toISOString(), pages, format: 'A4',
-      source: 'documento-tecnico.html', reviewDirectory: review,
-    }, null, 2));
     console.log(`PDF verificado: ${pages} páginas. Entrega: ${output}`);
   } finally {
     await browser.close();

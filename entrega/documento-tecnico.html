@@ -76,8 +76,12 @@
   <p class="note">El setlist conserva sus modificaciones online y una copia local
   de consulta. El alcance offline obligatorio se demuestra con calificaciones.
   No se añadieron formularios para crear canciones.</p>
-  <p class="source">Base de requisitos: “Actividad Final — Sincronización Offline First”,
-  RF01–RF10 y ocho pruebas obligatorias. Entorno: Node.js 22+ y Chrome/Edge moderno.</p>
+  <p><strong>Tecnologías:</strong> HTML, CSS y JavaScript sin frameworks; IndexedDB
+  y Service Worker en el navegador; Node.js 22+ (módulos <code>http</code> y <code>fs</code>)
+  con <code>data/db.json</code> como base de datos del servidor.</p>
+  <p class="source">Base de requisitos: “Actividad Integradora Final — Sincronización de
+  información entre IndexedDB y el servidor”, RF01–RF10 y ocho pruebas obligatorias.
+  Navegador: Chrome/Edge moderno.</p>
 </section>
 <section>
   <p class="eyebrow">Vic's Vault · Persistencia</p>
@@ -227,7 +231,7 @@ X-Vault-Network: 1
     <tr><td>4. UPDATE offline</td><td>Mismo songId, score 2 pending; remoto conserva 5. Fase 04.</td></tr>
     <tr><td>5. Sincronizar UPDATE</td><td>Misma clave remota con score 2. Fase 05.</td></tr>
     <tr><td>6. CREATE + UPDATE</td><td>Edición de 3 a 5 antes del envío; una sola fila. Fases 01–03.</td></tr>
-    <tr><td>7. Falla y reintento</td><td>Respuesta perdida: error local y score 4 ya guardado; luego synced. Fases 06–07.</td></tr>
+    <tr><td>7. Falla y reintento</td><td>Backend caído o error HTTP: cambio en error y reintento (pruebas RF07). Respuesta perdida: error local, score 4 ya guardado; luego synced. Fases 06–07.</td></tr>
     <tr><td>8. Sin duplicados</td><td>Reenvío con mismo UUID y sincronizaciones repetidas: una calificación. Fase 07.</td></tr>
   </table>
   <p>La ejecución y su procedencia se registran en
@@ -243,14 +247,12 @@ node scripts/preparar-entrega.cjs  # Evidencias y PDF</pre>
   <p>La prueba de integración requiere Chrome instalado. La primera visita debe
   ser online para descargar el catálogo y activar el Service Worker. Mantener
   host y puerto permite reutilizar la misma base local.</p>
-  <h3>Alcance y responsabilidad de la entrega</h3>
+  <h3>Alcance y límites</h3>
   <p>Es una solución educativa de un usuario y una instancia Node, con JSON como
   almacenamiento remoto. No implementa conflictos avanzados entre dispositivos,
   limpieza de recibos ni Background Sync con la app cerrada. Sin Web Locks no se
   garantiza el orden entre pestañas; los UUID siguen evitando duplicados.</p>
-  <p>El setlist original continúa operativo. Las evidencias automatizadas no
-  sustituyen la demostración personal. El estudiante debe poder explicar el código
-  y ejecutar las ocho pruebas ante el docente.</p>
+  <p>El setlist y las demás funciones originales continúan operativos (RF10).</p>
 </section>
 </body>
 </html>

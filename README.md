@@ -271,17 +271,6 @@ JSON plano con catálogo, calificaciones, setlist y recibos de sincronización.
 
 ---
 
-## Conceptos clave para estudiar
-
-1. **Cliente-servidor**: el navegador hace `fetch` a rutas `/api/*`; el server responde JSON; el front actualiza `state` y vuelve a renderizar.
-2. **JSON plano como DB**: sin base de datos real; `fs.readFileSync` / `writeFileSync` por request. Simple y suficiente para un proyecto chico.
-3. **PWA**: `manifest` + `service worker` = instalable y offline.
-4. **Estrategias de cache**: *cache-first* para estáticos (velocidad), *network-first* para datos (frescura con respaldo offline).
-5. **Delegación de eventos**: un listener en `document` + `closest()` para elementos generados dinámicamente.
-6. **Seguridad básica**: `esc()` contra XSS en el front, validación de bodies y de IDs en el server, y bloqueo de path traversal en `serveStatic`.
-
----
-
 ## 7. IndexedDB y sincronización offline-first
 
 ### Qué se crea y qué se actualiza
@@ -366,13 +355,13 @@ hay garantía de orden entre pestañas, aunque los UUID siguen evitando duplicad
 IndexedDB persiste al cerrar/recargar; borrar datos del sitio, usar otra URL o
 eliminar un perfil borra o separa los datos. No borres IndexedDB con pendientes.
 
-### Cómo demostrar las ocho pruebas obligatorias
+### Pruebas obligatorias
 
-Preparación: abre la aplicación con Node activo, espera al Service Worker
-activado y al catálogo guardado. Para una instalación antigua, recarga después
-de que se active `megadeth-v4`, sin borrar IndexedDB.
+Abre la aplicación con Node activo y espera a que el Service Worker se active y
+el catálogo se guarde. Para una instalación antigua, recarga después de que se
+active `megadeth-v4`, sin borrar IndexedDB.
 
-| Prueba | Acción | Evidencia esperada |
+| Prueba | Acción | Resultado esperado |
 |---|---|---|
 | 1. Persistencia | Desconecta red en DevTools, califica y recarga | Misma fila y score en `ratings` de IndexedDB |
 | 2. CREATE offline | Califica una canción que no tenía score | Visible en la app y `pending` local |
@@ -385,8 +374,7 @@ de que se active `megadeth-v4`, sin borrar IndexedDB.
 
 Apaga Node con Ctrl+C para mostrar un backend inaccesible; DevTools → Network →
 Offline permite demostrar además ausencia real de red. Para inspeccionar valores
-actuales, actualiza la vista de IndexedDB en DevTools. Guarda capturas de la
-calificación, su estado, IndexedDB y `data/db.json`, sin inventar resultados.
+actuales, actualiza la vista de IndexedDB en DevTools.
 
 ## 8. Pruebas automatizadas
 
@@ -408,8 +396,7 @@ npm run test:browser
 La prueba de navegador requiere Google Chrome instalado. Para otro ejecutable
 compatible configura `$env:VAULT_BROWSER_PATH="ruta\al\navegador.exe"`.
 No modifica `data/db.json` del proyecto. Al terminar imprime la ruta de su base
-temporal para inspección. Las pruebas no sustituyen las evidencias, el video de
-5–8 minutos ni la demostración individual de 10–15 minutos.
+temporal para inspección.
 
 ## 9. Material de entrega y evidencias reproducibles
 
@@ -421,10 +408,8 @@ Abre **[entrega/index.html](entrega/index.html)** en el navegador para recorrer
 las capturas y los archivos que las respaldan.
 
 - [Documento técnico PDF](entrega/documento-tecnico.pdf): cinco páginas.
-- [Fuente HTML editable](entrega/documento-tecnico.html): completar el nombre
-  del estudiante antes de entregar.
-- [Guía de video y defensa](entrega/guia-demostracion.md): guion de unos siete
-  minutos, ocho pruebas en vivo, preguntas técnicas y lista de pendientes.
+- [Fuente HTML editable](entrega/documento-tecnico.html): regenerar el PDF
+  después de cualquier cambio.
 - `entrega/evidencias/`: siete fases con captura directa de la app, visor de
   exportaciones reales, IndexedDB exportado y `db.json` de la copia temporal.
 - `entrega/pruebas-unitarias.txt` y `entrega/prueba-navegador.txt`: salida real
@@ -438,22 +423,11 @@ Para regenerar TODO (requiere `npm ci` y Chrome):
 node scripts/preparar-entrega.cjs
 ```
 
-Después de completar tu nombre o corregir el texto, puedes regenerar solo el PDF
-sin repetir las pruebas:
+Para regenerar solo el PDF sin repetir las pruebas:
 
 ```powershell
 node scripts/preparar-entrega.cjs --pdf-only
 ```
 
 El generador comprueba que el PDF tenga cinco páginas. Los `*-datos.png` son
-visores técnicos de exportaciones directas, **no el panel DevTools**; la guía
-explica cómo añadir capturas nativas de ese panel en tu propia sesión.
-El video y la presentación individual siguen correspondiendo al estudiante.
-
-### Guía para entender el proyecto
-
-La [guía de carpetas y archivos](entrega/guia-proyecto.html) explica el proyecto
-paso a paso, sus funciones principales, recorridos de datos y una ruta de estudio.
-También está disponible en [PDF](entrega/guia-proyecto.pdf).
-Es material de aprendizaje separado del informe técnico de cinco páginas.
-Para regenerarla: `node scripts/exportar-guia.cjs`.
+visores técnicos de exportaciones directas, **no el panel DevTools**.
