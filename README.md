@@ -430,4 +430,7 @@ node scripts/preparar-entrega.cjs --pdf-only
 ```
 
 El generador comprueba que el PDF tenga cinco páginas. Los `*-datos.png` son
-visores técnicos de exportaciones directas, **no el panel DevTools**.
+visores técnicos de exportaciones directas, **no el panel DevTools**. Las capturas
+del panel real de Chrome DevTools (Application → IndexedDB → `ratings`) están en
+`entrega/evidencias/devtools-01-pending.png` y `devtools-02-synced.png`, junto con
+`devtools-servidor.json`, el `db.json` del servidor en ese momento.

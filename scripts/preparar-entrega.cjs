@@ -74,6 +74,14 @@ async function main() {
     <a href="evidencias/${item.name}-servidor.json">db.json del servidor</a></p>
     <img loading="lazy" src="evidencias/${item.name}-app.png" alt="Captura directa de la aplicación: ${escape(item.title)}">
     </article>`).join('\n')}
+  ${fs.existsSync(path.join(evidenceDir, 'devtools-01-pending.png')) ? `<h2>Chrome DevTools: Application → IndexedDB → VicsVaultDB → ratings</h2>
+  <article><h2>Calificación pendiente (sin conexión)</h2>
+    <p>Panel real de DevTools junto a la app: <code>status: "pending"</code>, <code>confirmedScore: 0</code>.</p>
+    <img loading="lazy" src="evidencias/devtools-01-pending.png" alt="DevTools mostrando la calificación pendiente en IndexedDB"></article>
+  <article><h2>Calificación sincronizada</h2>
+    <p>Tras restablecer la conexión: <code>status: "synced"</code>, <code>confirmedScore: 3</code>.
+    <a href="evidencias/devtools-servidor.json">db.json del servidor</a> con la misma calificación.</p>
+    <img loading="lazy" src="evidencias/devtools-02-synced.png" alt="DevTools mostrando la calificación sincronizada en IndexedDB"></article>` : ''}
   </body></html>`;
   fs.writeFileSync(path.join(output, 'index.html'), gallery);
 

@@ -79,4 +79,12 @@
     <a href="evidencias/07-reintento-sin-duplicados-servidor.json">db.json del servidor</a></p>
     <img loading="lazy" src="evidencias/07-reintento-sin-duplicados-app.png" alt="Captura directa de la aplicación: Reintento confirmado: un registro y tres recibos, sin copias adicionales">
     </article>
+  <h2>Chrome DevTools: Application → IndexedDB → VicsVaultDB → ratings</h2>
+  <article><h2>Calificación pendiente (sin conexión)</h2>
+    <p>Panel real de DevTools junto a la app: <code>status: "pending"</code>, <code>confirmedScore: 0</code>.</p>
+    <img loading="lazy" src="evidencias/devtools-01-pending.png" alt="DevTools mostrando la calificación pendiente en IndexedDB"></article>
+  <article><h2>Calificación sincronizada</h2>
+    <p>Tras restablecer la conexión: <code>status: "synced"</code>, <code>confirmedScore: 3</code>.
+    <a href="evidencias/devtools-servidor.json">db.json del servidor</a> con la misma calificación.</p>
+    <img loading="lazy" src="evidencias/devtools-02-synced.png" alt="DevTools mostrando la calificación sincronizada en IndexedDB"></article>
   </body></html>
